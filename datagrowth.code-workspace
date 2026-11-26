@@ -1,0 +1,29 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"editor.rulers": [120],
+		"workbench.editor.wrapTabs": true,
+		"editor.inlayHints.enabled": "off",
+		"workbench.tree.indent": 16,
+        "files.exclude": {
+            "**/__pycache__": true,
+            "**/.pytest_cache": true,
+            ".ssh": true,
+			".npm": true,
+			".bash*": true,
+            ".viminfo": true,
+            ".profile": true,
+            ".lesshst": true,
+            ".python_history": true,
+            ".ipython": true,
+			".wget-hsts": true,
+            "*.egg-info": true,
+			".vscode-server": true,
+			".cache": true
+        },
+	}
+}

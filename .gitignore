@@ -1,20 +1,39 @@
-.idea
-datagrowth.iml
-.DS_store
+# OS + home exclusions
+.ssh
+.local
+.config
+.bashrc
+.bash_history
+.bash_logout
+.profile
+.lesshst
+.viminfo
+.psql_history
+.npm
+.wget-hsts
 
+# IDE exclusions
+.cache/
+.cursor-server/
+.cursor/
+.codex/
+.vscode-server/
+
+# Python exclusions
 *.pyc
 *.db
 *.csv
 *.sql
 *.pkl
+
+# Project build exclusions
 datagrowth.egg-info
 build
 dist
+docs/_build
 
+# Environment exclusions
 venv/
 mvenv/
 .tox
 .env
-
-docs/_build
-tests/test.json
