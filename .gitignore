@@ -12,12 +12,16 @@
 .npm
 .wget-hsts
 
+
 # IDE exclusions
 .cache/
 .cursor-server/
 .cursor/
 .codex/
 .vscode-server/
+.dotnet/
+.claude/
+.claude.json
 
 # Python exclusions
 *.pyc

@@ -23,6 +23,7 @@
 			".wget-hsts": true,
             "*.egg-info": true,
 			".vscode-server": true,
+			".dotnet": true,
 			".cache": true
         },
 	}

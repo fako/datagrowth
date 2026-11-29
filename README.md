@@ -55,14 +55,24 @@ as well as to assure that everything functions as designed.
 Apart from the Django tests there is also a pytest suite, which checks lower level Datagrowth functionality.
 In the future it will be feasible to use Datagrowth without Django in smaller prototype projects.
 
-You can run all tests by running this inside the repo root:
+You can run tests by running any of these commands inside the repo root:
 
 ```bash
-invoke test.run
+invoke test.library   # pytest suite without Django (no database needed)
+invoke test.django    # Django integration tests (needs the database)
+invoke test.syntax    # flake8 and basedpyright
+invoke test.run       # all of the above
 ```
 
-Alternatively you can execute the tests against multiple Python/Django/database versions by running:
+To run against all supported Python versions use `tox`.
+Tox only passes a limited set of environment variables to the tests. It does not work from sandbox environments, only from Github Actions.
 
 ```bash
 tox
 ```
+
+
+Contributions
+-------------
+
+To set up a development environment and run the tests, see [INSTALLATION.md](INSTALLATION.md).

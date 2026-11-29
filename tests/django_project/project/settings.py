@@ -86,8 +86,14 @@ WSGI_APPLICATION = 'project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
 
-POSTGRES_USER = 'django'
-POSTGRES_PASSWORD = 'LqjXVGnBkqdu7CWuC23jgSjb7EtCWnNK'
+# Standard libpq environment variables override the defaults used by docker-compose and CI.
+# When PGPASSFILE is set (and PGPASSWORD is not) the password is left empty, so libpq reads it from the passfile.
+POSTGRES_HOST = os.environ.get('POSTGRES_HOST', 'postgres')
+POSTGRES_USER = os.environ.get('POSTGRES_USER', 'django')
+POSTGRES_PASSWORD = os.environ.get(
+    'POSTGRES_PASSWORD',
+    'LqjXVGnBkqdu7CWuC23jgSjb7EtCWnNK'
+)
 MYSQL_USER = os.environ.get('DJANGO_MYSQL_USER', 'django')
 MYSQL_PASSWORD = 'LqjXVGnBkqdu7CWuC23jgSjb7EtCWnNK'
 
@@ -98,8 +104,8 @@ DATABASES_MATRIX = {
         'NAME': 'datagrowth',
         'USER': POSTGRES_USER,
         'PASSWORD': POSTGRES_PASSWORD,
-        'HOST': '127.0.0.1',
-        'PORT': os.environ.get('PGPORT', '5432')
+        'HOST': POSTGRES_HOST,
+        'PORT': os.environ.get('POSTGRES_PORT', '5432')
     },
     'mysql': {
         'ENGINE': 'django.db.backends.mysql',

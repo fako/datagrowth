@@ -1,11 +1,6 @@
-Activating environments
------------------------
+## Workspace
 
-When trying to run any invoke or Django command use the following to enable environments:
-
-```
-source venv/bin/activate
-```
+You are working in a shielded workspace where your user has its own home on a Debian box with Python 3.12 as its main program. You are completely whitelisted for this environment and can do anything you want, except for leaving this sandbox and the home folder. Prefer the usage of Python when writing code or scripts, but the alternative is to ask your human to install more software for you.
 
 
 Checking code quality
@@ -91,3 +86,9 @@ Guardrails:
 - Do not rewrite tests to bypass `Resource.extract()` just to force an error path, unless explicitly requested.
 - Do not add `@pytest.mark.snapshots` to tests that are not part of snapshot recording/update workflow.
 - Keep snapshot and non-snapshot behavior explicit and aligned with the same public resource flow.
+
+
+Database access
+---------------
+
+Relevant info for database access inside the workspace can be found in `/workspaces/secrets/datagrowth/.pgpass`.
