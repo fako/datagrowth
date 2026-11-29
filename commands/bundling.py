@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import tarfile
 import warnings
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from invoke.tasks import task
 
 MANIFEST_NAME = "manifest.yml"
 DEFAULT_TARGET = "v1"
+PACKAGE_NAME = "datagrowth"
 VERSION_PATTERN = re.compile(
     r"^(?P<prefix>[^\S\r\n]*VERSION[^\S\r\n]*=[^\S\r\n]*)(?P<quote>['\"]).*?(?P=quote)(?P<suffix>[^\S\r\n]*)$",
     re.MULTILINE,
@@ -182,4 +184,43 @@ def clean(ctx, target: str = DEFAULT_TARGET) -> None:
     clean_bundle((Path.cwd() / target).resolve())
 
 
-bundling_collection = Collection("bundle", build, clean)
+def read_bundle_version(bundle_root: Path) -> str:
+    with (bundle_root / MANIFEST_NAME).open(encoding="utf-8") as handle:
+        data = yaml.safe_load(handle)
+    version = data.get("version") if isinstance(data, dict) else None
+    bundle_version = version.get("bundle_version") if isinstance(version, dict) else None
+    if not bundle_version or not isinstance(bundle_version, str):
+        raise ValueError(f"version.bundle_version must be a non-empty string in: {bundle_root / MANIFEST_NAME}")
+    return bundle_version
+
+
+def publish_bundle(repo: Path, bundle_root: Path, package_name: str = PACKAGE_NAME) -> Path:
+    version = read_bundle_version(bundle_root)
+    archive = repo / f"{package_name}-v{version}.tar.gz"
+
+    def _exclude_bytecode(info: tarfile.TarInfo) -> tarfile.TarInfo | None:
+        parts = Path(info.name).parts
+        if "__pycache__" in parts or info.name.endswith((".pyc", ".pyo")):
+            return None
+        return info
+
+    with tarfile.open(archive, "w:gz") as tar:
+        tar.add(bundle_root, arcname=package_name, filter=_exclude_bytecode)
+    print(f"Published: {bundle_root.relative_to(repo)} -> {archive.relative_to(repo)} (as {package_name}/)")
+    return archive
+
+
+@task(help={
+    "target": f"Bundle directory to archive (default: {DEFAULT_TARGET})",
+})
+def publish(ctx, target: str = DEFAULT_TARGET) -> None:
+    """Archive the bundle as <repo>/datagrowth-v<version>.tar.gz with the directory renamed to datagrowth."""
+    del ctx
+    repo = Path.cwd()
+    bundle_root = (repo / target).resolve()
+    if not (bundle_root / MANIFEST_NAME).is_file():
+        raise FileNotFoundError(f"Manifest not found: {bundle_root / MANIFEST_NAME}")
+    publish_bundle(repo, bundle_root)
+
+
+bundling_collection = Collection("bundle", build, clean, publish)
