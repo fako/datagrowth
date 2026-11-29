@@ -167,7 +167,7 @@ class SessionResource(Resource[MainResourceSignatureType], Generic[MainResourceT
             raise DGSessionNotReady("SessionResource is not ready.", resource=self)
         if not self.is_completed():
             raise DGSessionNotCompleted("SessionResource is not completed.", resource=self)
-        
+
         # Set the guaranteed valid Session on the next Resource to allow extraction continuation.
         next_main = self.main.next()
         if next_main is None:
