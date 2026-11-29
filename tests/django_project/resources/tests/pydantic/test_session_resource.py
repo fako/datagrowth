@@ -1,4 +1,5 @@
 from typing import ClassVar, Type, Self, cast
+from pathlib import Path
 import re
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, UTC
@@ -13,6 +14,7 @@ from datagrowth.signatures import InputsValidator, DataMode, Signature
 from datagrowth.resources.http.signature import HttpSignature, HttpMethod, HttpAuth
 from datagrowth.resources.http.pydantic import HttpResource
 from datagrowth.resources.session.pydantic import SessionResource, Session, ResourceStep
+from datagrowth.resources.storage.file_system import FileSystemStorage
 
 
 class AdminLoginInputsValidator(InputsValidator):
@@ -410,3 +412,76 @@ class TestSessionResourceNext:
 
         with pytest.raises(DGSessionNotCompleted):
             admin_session.next()
+
+
+# ==============================
+# stale stored resources
+# ==============================
+
+
+STALE_AT = datetime(2000, 1, 1, tzinfo=UTC)
+
+
+@pytest.mark.django_db
+class TestStaleStoredSessionResource:
+    """
+    A stored SessionResource whose Session and session steps have expired.
+    The result of the main Resource is still usable, but the Session can't be used to continue extracting.
+    """
+
+    @pytest.fixture(autouse=True)
+    def setup_admin_user(self, django_user_model):
+        django_user_model.objects.create_superuser(
+            username="admin",
+            email="admin@example.com",
+            password="adminpass"
+        )
+
+    @staticmethod
+    def _store_in(resource: AdminSessionResource, directory: Path) -> AdminSessionResource:
+        assert isinstance(resource.storage, FileSystemStorage)
+        resource.storage.config.update({
+            "allow_save": True,
+            "allow_load": True,
+            "snapshots": False,
+            "directories": {
+                "project": None,
+                "data": str(directory / "data"),
+                "snapshots": str(directory / "snapshots"),
+                "tmp": str(directory / "tmp"),
+            },
+        })
+        return resource
+
+    @pytest.fixture
+    def stale_resource(self, tmp_path: Path) -> AdminSessionResource:
+        # Extract live and store the result with an expired Session and expired session steps
+        live = self._store_in(AdminSessionResource(main=AdminPageResource()), tmp_path)
+        live = live.extract(page_type="stale", page=1)
+        live = live.extract(username="admin", password="adminpass")
+        live.session.expire_at = STALE_AT
+        live.session_steps_completed["login"].expire_at = STALE_AT
+        live.close()
+        # Load the stale resource from storage through the normal extraction flow
+        stored = self._store_in(AdminSessionResource(main=AdminPageResource()), tmp_path)
+        stored = stored.extract(page_type="stale", page=1)
+        assert stored is not live
+        assert stored.session.expire_at == STALE_AT, "Expected the stale resource to load from storage"
+        return stored
+
+    def test_stale_resource_keeps_success_and_content(self, stale_resource: AdminSessionResource) -> None:
+        assert stale_resource.status == 200
+        assert stale_resource.success is True
+        content_type, data = stale_resource.content
+        assert content_type == "text/html"
+        assert data.title is not None
+        assert "Site administration" in data.title.get_text()
+
+    def test_stale_resource_session_is_not_valid(self, stale_resource: AdminSessionResource) -> None:
+        assert stale_resource.session.is_valid() is False
+        assert stale_resource.session_steps_completed["login"].is_valid() is False
+        assert stale_resource.is_ready() is False
+
+    def test_stale_resource_next_raises_not_ready(self, stale_resource: AdminSessionResource) -> None:
+        with pytest.raises(DGSessionNotReady):
+            stale_resource.next()
