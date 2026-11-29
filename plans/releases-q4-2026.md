@@ -68,48 +68,7 @@ start.
 
 ### A1. Fix the failing SessionResource tests
 
-**Root cause.** None of the five failures is a code regression. They are time bombs in the stored data:
-
-- `SessionResource._set_step_completed` sets the step expiry from the step Resource's storage retention:
-  `expire_at=resource.purge_at if success else None` (`datagrowth/resources/session/pydantic.py:271`).
-- `Resource.purge_at` defaults to *now + 30 days* (`datagrowth/resources/pydantic.py:52`).
-- The snapshots under `tests/django_project/data/snapshots/adminpageresource/*/data.json` were recorded on
-  2026-05-25. They contain `session_steps_completed.login.expire_at = 2026-06-24`.
-- Once a test loads a stored `AdminSessionResource`, `is_ready()` checks `ResourceStepCompleted.is_valid()` against
-  the wall clock. Since 2026-06-24 that returns False, and `success`/`content`/`next()` raise `DGSessionNotReady` via
-  `_require_delegated_access` (`pydantic.py:156-160`).
-- The failing tests are exactly the ones that load a stored resource. The failures began three days after the 0.22.2
-  release.
-
-I have not reproduced this locally because this checkout has no environment with the dependencies installed. The
-dates in the snapshot data and in the CI traceback (`purge_at=2026-06-24`) match exactly, though.
-
-**Why not re-record the snapshots or freeze time.** Re-recording breaks again after 30 days. Freezing time in the tests
-hides a real bug: a stored, completed SessionResource becomes unreadable 30 days after extraction, even though its
-content is cached and valid. Both are rejected.
-
-**Fix,** in `datagrowth/resources/session/pydantic.py`:
-
-1. **Step expiry follows the session, not storage.** Replace `resource.purge_at` in `_set_step_completed` with a hook,
-   e.g. `get_step_expire_at(step, resource) -> datetime | None`. By default it returns `self.session.expire_at`, which
-   the `<step>_update_session` callback has just set. `purge_at` means "storage may delete this", not "this login is no
-   longer valid". With two expiry concepts, `is_ready()` and `extract()` (`Session.is_valid()`, `pydantic.py:135-139`)
-   can disagree.
-2. **Split "can make requests" from "has a result".**
-   - Keep `is_ready()` as it is (steps completed *and currently valid*).
-   - Change `is_completed()` to: steps completed *successfully* (expiry ignored) and `main.result is not None`.
-   - `_require_delegated_access` raises `DGSessionNotReady` when steps never completed successfully, and
-     `DGSessionNotCompleted` when `main.result` is missing. The existing tests for both errors keep passing.
-   - `next()` on a resource whose session expired is fine, because the successor's `extract()` already resets the
-     session and asks for inputs again.
-3. **Keep the expired snapshots** as a regression fixture: data recorded with the old semantics stays readable.
-4. **Add tests that don't depend on the calendar:**
-   - A completed resource with expired steps can still be read.
-   - The step `expire_at` equals `session.expire_at`.
-   - The successor from `next()` raises `DGSessionInputRequired` when extracted without inputs.
-
-**Done when:** `tox` is green, and still green with the clock set a year ahead (a manual `faketime` check, not a CI
-dependency).
+Done, fixed according to new insights where agents were not using TestClient extractor correctly. Mainly human interventions.
 
 ### A2. Complete the bundle requirements
 
