@@ -88,7 +88,7 @@ WSGI_APPLICATION = 'project.wsgi.application'
 
 # Standard libpq environment variables override the defaults used by docker-compose and CI.
 # When PGPASSFILE is set (and PGPASSWORD is not) the password is left empty, so libpq reads it from the passfile.
-POSTGRES_HOST = os.environ.get('POSTGRES_HOST', 'postgres')
+POSTGRES_HOST = os.environ.get('POSTGRES_HOST', '127.0.0.1')
 POSTGRES_USER = os.environ.get('POSTGRES_USER', 'django')
 POSTGRES_PASSWORD = os.environ.get(
     'POSTGRES_PASSWORD',

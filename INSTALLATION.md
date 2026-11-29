@@ -40,8 +40,6 @@ When you want to setup the system outside of an agent workspace you can copy the
 cp tests/services/docker-compose.yml docker-compose.yml
 ```
 
-Make sure that services are available under their names inside ``/etc/hosts``. So for example add ``127.0.0.1   postgres`` to that file to work with Postgresql in this repo.
-
 After setting up the repo like this you can bring up the `postgres` (the default), `mysql` and `mariadb` databases with the standard:
 
 ```
