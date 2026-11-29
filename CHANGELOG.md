@@ -8,6 +8,16 @@ Under each version number you'll find a section,
 which indicates breakages that you may expect when upgrading from lower versions.
 
 
+v0.23
+-----
+
+This is a minor release that mainly builds upon previous releases to give more functionality. It moves features that were in beta to an official release.
+
+* You can use ``SessionResource`` to first establish a session through for instance a login form and then extract data from the ``Resource`` specified under ``SessionResource.main``.
+* All ``PromptResource`` resources use a special extractor with a longer timeout to allow for longer generation.
+* Anthropic is now a vendor and its module contains definitions for the 5.5 family.
+
+
 v0.22
 -----
 
