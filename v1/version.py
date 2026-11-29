@@ -1,7 +1,7 @@
 import json
 
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 
 
 def create_package_json(file_path):
