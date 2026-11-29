@@ -1,0 +1,124 @@
+{
+    "id": "0fe3c6e9-94cd-4aa8-91ba-86eb43e44a0d",
+    "type": {
+        "category": "resource",
+        "value": "mockanthropicpromptresource"
+    },
+    "config": {},
+    "signature": {
+        "uri": "api.anthropic.com/v1/messages",
+        "data": {
+            "model": "claude-sonnet-5-5",
+            "max_tokens": 128000,
+            "thinking": {
+                "type": "adaptive"
+            },
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Return a JSON object for DataGrowth. Use the JSON schema below. The answer is: \"Hi!\"\n\n{'additionalProperties': False, 'properties': {'answer': {'title': 'Answer', 'type': 'string'}}, 'required': ['answer'], 'title': 'JsonOutput', 'type': 'object'}"
+                }
+            ],
+            "output_config": {
+                "effort": "low",
+                "format": {
+                    "type": "json_schema",
+                    "schema": {
+                        "additionalProperties": false,
+                        "properties": {
+                            "answer": {
+                                "title": "Answer",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "answer"
+                        ],
+                        "title": "JsonOutput",
+                        "type": "object"
+                    }
+                }
+            }
+        },
+        "mode": "json",
+        "hash": 40740341716516944082021938244897419558967994086128314105663516298578358635369,
+        "type": "mockanthropicpromptresource",
+        "args": [
+            "json_response.json.tpl",
+            "basemodel:vendors.anthropic.test_prompt_resource.JsonOutput"
+        ],
+        "kwargs": {
+            "output": "basemodel:vendors.anthropic.test_prompt_resource.JsonOutput",
+            "context": {
+                "name": "DataGrowth",
+                "json_schema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "answer": {
+                            "title": "Answer",
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "answer"
+                    ],
+                    "title": "JsonOutput",
+                    "type": "object"
+                }
+            },
+            "options": {
+                "effort": "low"
+            }
+        },
+        "method": "post",
+        "url": "https://api.anthropic.com/v1/messages",
+        "headers": {
+            "anthropic-version": "2023-06-01"
+        }
+    },
+    "result": {
+        "content_type": "application/json",
+        "head": {
+            "date": "Sun, 29 Nov 2026 13:46:55 GMT",
+            "content-type": "application/json",
+            "transfer-encoding": "chunked",
+            "connection": "keep-alive",
+            "anthropic-ratelimit-input-tokens-limit": "10000000",
+            "anthropic-ratelimit-input-tokens-remaining": "10000000",
+            "anthropic-ratelimit-input-tokens-reset": "2026-11-29T13:46:55Z",
+            "anthropic-ratelimit-output-tokens-limit": "2000000",
+            "anthropic-ratelimit-output-tokens-remaining": "2000000",
+            "anthropic-ratelimit-output-tokens-reset": "2026-11-29T13:46:55Z",
+            "anthropic-ratelimit-requests-limit": "13000",
+            "anthropic-ratelimit-requests-remaining": "12999",
+            "anthropic-ratelimit-requests-reset": "2026-11-29T13:46:54Z",
+            "anthropic-ratelimit-tokens-limit": "12000000",
+            "anthropic-ratelimit-tokens-remaining": "12000000",
+            "anthropic-ratelimit-tokens-reset": "2026-11-29T13:46:55Z",
+            "accept-encoding": "gzip, identity",
+            "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+            "request-id": "req_011ChXKfRid9e2thBN4bbPGm",
+            "traceresponse": "00-72e87bd55109ff72485d83353603a060-1a994d871aa5dede-01",
+            "anthropic-organization-id": "a8be6f63-2683-4935-bb24-1fd0e5606145",
+            "anthropic-workspace-id": "wrkspc_012JfZvQHP6gmesyYjp9Rskx",
+            "vary": "Accept-Encoding",
+            "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+            "server": "cloudflare",
+            "server-timing": "x-originResponse;dur=1553",
+            "cf-cache-status": "DYNAMIC",
+            "x-robots-tag": "none",
+            "content-encoding": "gzip",
+            "cf-ray": "a6220fa84937dde3-AMS"
+        },
+        "body": "{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChXKfRs47NMgCxZ2JjVdv\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"answer\\\":\\\"Hi!\\\"}\"}],\"container\":null,\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":329,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":14,\"output_tokens_details\":{\"thinking_tokens\":0},\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}",
+        "errors": null,
+        "created_at": "2026-11-29T13:46:55.908833Z"
+    },
+    "status": 200,
+    "metadata": {},
+    "purge_at": "2026-12-29T13:46:54.076133Z",
+    "llm": {
+        "category": "llm",
+        "value": "anthropic/claude-sonnet-5-5"
+    }
+}

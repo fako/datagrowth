@@ -146,3 +146,6 @@ class RequestsExtractor:
 
 
 DATAGROWTH_REGISTRY.register_extractor(RequestsExtractor.tag, RequestsExtractor)
+# Register a long timeout requests extractor to allow LLM's to take longer to respond.
+llm_extractor = Tag(category="extractor", value="requests_llms")
+DATAGROWTH_REGISTRY.register_extractor(llm_extractor, RequestsExtractor, config={"timeout": 600})

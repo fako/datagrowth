@@ -13,3 +13,16 @@ Under each bundle version you'll find the Datagrowth package version it ships wi
   For instance a stored ``SessionResource`` that gets loaded after its login expired still gives access to its content.
   Previously these properties raised ``DGSessionNotReady`` or ``DGSessionNotCompleted``.
 * Both ``BeautifulSoup`` and ``lxml`` are now dependencies of the bundle, because they are needed for correct HTML content parsing.
+
+1.0.4 (datagrowth 0.22.3)
+-------------------------
+
+This version introduces AnthropicPromptResource with the following notes.
+
+* You can set the API key using the DATAGROWTH_ANTHROPIC_API_KEY environment variable or using custom configurations, but for a site-wide key the environment is preferred. Make sure your human sets it correctly or has already done so.
+* If you want to control max tokens then do so by creating your own model definition+tag and pass the tag to the constructor or passing ``max_tokens`` as part of the options kwargs to ``extract``.
+* There is no support for having a "fallback" model, because the "default" is not truly a default, more a commonly chosen option. If a certain model is not working then pass the tag of your own LLM definition to the constructor or set your own ``DEFAULT_MODEL`` on the ``Resource`` you are crafting. When in doubt ask your human what is wiser.
+* The output schema for generated JSON needs to specify ``model_config = ConfigDict(extra="forbid")`` or Anthropic will refuse the request.
+* Trust the ``AnthropicPromptResource.handle_errors`` to correctly set status and error messages for you. In principle there is no need to override ``AnthropicPromptResource.success``. There is no way to override your own stop reasons and you should not try to.
+* If you want to figure out which model was used for a response check the response directly when debugging or trust the ``AnthropicPromptResource.llm`` is guiding it correctly when writing code.
+* All ``PromptResource`` resources now use a longer timeout extractor. So there is no need to make this longer for Anthropic specific resources.

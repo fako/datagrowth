@@ -1,0 +1,92 @@
+{
+    "id": "a4045724-81c4-4420-81e0-efed3b641900",
+    "type": {
+        "category": "resource",
+        "value": "mockanthropicpromptresource"
+    },
+    "config": {},
+    "signature": {
+        "uri": "api.anthropic.com/v1/messages",
+        "data": {
+            "model": "claude-sonnet-5-5",
+            "max_tokens": 128000,
+            "thinking": {
+                "type": "adaptive"
+            },
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, I'm DataGrowth! Please repeat only my name, thank you!"
+                }
+            ],
+            "output_config": {
+                "effort": "low"
+            }
+        },
+        "mode": "json",
+        "hash": 108550636456654868556520235018488712185084582263841019868465874985818938387613,
+        "type": "mockanthropicpromptresource",
+        "args": [
+            "hello_world.tpl",
+            null
+        ],
+        "kwargs": {
+            "context": {
+                "name": "DataGrowth"
+            },
+            "options": {
+                "effort": "low"
+            }
+        },
+        "method": "post",
+        "url": "https://api.anthropic.com/v1/messages",
+        "headers": {
+            "anthropic-version": "2023-06-01"
+        }
+    },
+    "result": {
+        "content_type": "application/json",
+        "head": {
+            "date": "Sun, 29 Nov 2026 13:46:54 GMT",
+            "content-type": "application/json",
+            "transfer-encoding": "chunked",
+            "connection": "keep-alive",
+            "anthropic-ratelimit-input-tokens-limit": "10000000",
+            "anthropic-ratelimit-input-tokens-remaining": "10000000",
+            "anthropic-ratelimit-input-tokens-reset": "2026-11-29T13:46:54Z",
+            "anthropic-ratelimit-output-tokens-limit": "2000000",
+            "anthropic-ratelimit-output-tokens-remaining": "2000000",
+            "anthropic-ratelimit-output-tokens-reset": "2026-11-29T13:46:54Z",
+            "anthropic-ratelimit-requests-limit": "13000",
+            "anthropic-ratelimit-requests-remaining": "12999",
+            "anthropic-ratelimit-requests-reset": "2026-11-29T13:46:53Z",
+            "anthropic-ratelimit-tokens-limit": "12000000",
+            "anthropic-ratelimit-tokens-remaining": "12000000",
+            "anthropic-ratelimit-tokens-reset": "2026-11-29T13:46:54Z",
+            "accept-encoding": "gzip, identity",
+            "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+            "request-id": "req_011ChXKfP67u45Kb8bVxQgtY",
+            "traceresponse": "00-6edba6440562ada0eaa5b99824419de3-ed676a2e78b24a5f-01",
+            "anthropic-organization-id": "a8be6f63-2683-4935-bb24-1fd0e5606145",
+            "anthropic-workspace-id": "wrkspc_012JfZvQHP6gmesyYjp9Rskx",
+            "vary": "Accept-Encoding",
+            "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+            "server": "cloudflare",
+            "server-timing": "x-originResponse;dur=470",
+            "cf-cache-status": "DYNAMIC",
+            "x-robots-tag": "none",
+            "content-encoding": "gzip",
+            "cf-ray": "a6220fa44f0a4b63-AMS"
+        },
+        "body": "{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChXKfPNjTZZhK5bQTqmdu\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"DataGrowth\"}],\"container\":null,\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":35,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":8,\"output_tokens_details\":{\"thinking_tokens\":0},\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}",
+        "errors": null,
+        "created_at": "2026-11-29T13:46:54.073237Z"
+    },
+    "status": 200,
+    "metadata": {},
+    "purge_at": "2026-12-29T13:46:53.356577Z",
+    "llm": {
+        "category": "llm",
+        "value": "anthropic/claude-sonnet-5-5"
+    }
+}

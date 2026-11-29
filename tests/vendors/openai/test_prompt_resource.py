@@ -300,6 +300,8 @@ def test_extract_hello_world_template(resource: MockOpenaiPromptResource) -> Non
     assert extracted.result is not None
     assert extracted.result.created_at <= datetime.now(timezone.utc)
     assert extracted.status == 200
+    assert resource.extractor is not None
+    assert resource.extractor.config.timeout == 600
     content_type, data = extracted.content
     assert content_type == "text/plain"
     assert data == "DataGrowth"
