@@ -277,11 +277,6 @@ class TestExtract:
             password="adminpass"
         )
 
-    @staticmethod
-    def _skip_when_recording_snapshots(resource: AdminSessionResource) -> None:
-        if resource.storage is not None and resource.storage.config.snapshots:
-            pytest.skip("Snapshots mode enabled: assertions disabled for snapshot recording.")
-
     def test_extract_progresses_session_state(self) -> None:
         session_resource = AdminSessionResource(main=AdminPageResource())
         session_resource = session_resource.extract(page_type="new", page=1)
@@ -291,14 +286,11 @@ class TestExtract:
         assert extracted.is_ready() is True
         assert extracted.is_completed() is True
 
-    @pytest.mark.snapshots
     def test_extract_completes_session_and_main(self) -> None:
         session_resource = AdminSessionResource(main=AdminPageResource())
-        session_resource = session_resource.extract(page_type="complete", page=1)
+        session_resource = session_resource.extract(page_type="new", page=1)
         extracted = session_resource.extract(username="admin", password="adminpass")
         extracted.close()
-
-        self._skip_when_recording_snapshots(session_resource)
 
         assert isinstance(extracted, AdminSessionResource)
         assert extracted.session.is_ready is True
@@ -312,10 +304,9 @@ class TestExtract:
         assert extracted.status == 200
         assert extracted.success is True
 
-    @pytest.mark.snapshots
     def test_extract_reuses_session_on_second_extract(self) -> None:
         session_resource = AdminSessionResource(main=AdminPageResource())
-        session_resource = session_resource.extract(page_type="reuse", page=1)
+        session_resource = session_resource.extract(page_type="new", page=1)
         first = session_resource.extract(username="admin", password="adminpass")
         first.close()
         login_steps = dict(first.session_steps_completed)
@@ -323,8 +314,6 @@ class TestExtract:
 
         second = first.extract()
         second.close()
-
-        self._skip_when_recording_snapshots(session_resource)
 
         assert second.session_steps_completed == login_steps
         assert second.session.headers == session_headers
@@ -334,10 +323,9 @@ class TestExtract:
         assert second.status == 200
         assert second.success is True
 
-    @pytest.mark.snapshots
     def test_extract_next_reuses_session(self) -> None:
         session_resource = AdminSessionResource(main=AdminPageResource())
-        session_resource = session_resource.extract(page_type="next", page=1)
+        session_resource = session_resource.extract(page_type="new", page=1)
         extracted = session_resource.extract(username="admin", password="adminpass")
         extracted.close()
         login_steps = dict(extracted.session_steps_completed)
@@ -347,15 +335,13 @@ class TestExtract:
         next_extracted = next_session.extract()
         next_extracted.close()
 
-        self._skip_when_recording_snapshots(session_resource)
-
         assert isinstance(next_extracted, AdminSessionResource)
         assert next_extracted is not extracted
         assert next_extracted.session_steps_completed == login_steps
         assert next_extracted.session.headers == extracted.session.headers
         assert isinstance(next_extracted.main, AdminPageResource)
         assert next_extracted.main.signature is not None
-        assert next_extracted.main.signature.kwargs["page_type"] == "next"
+        assert next_extracted.main.signature.kwargs["page_type"] == "new"
         assert next_extracted.main.signature.kwargs["page"] == 2
         assert next_extracted.main.result is not None
         assert next_extracted.main.result.body is not None
@@ -382,7 +368,7 @@ class TestSessionResourceNext:
 
     def _completed_session(self) -> AdminSessionResource:
         admin_session = AdminSessionResource(main=AdminPageResource())
-        admin_session = admin_session.extract(page_type="next", page=1)
+        admin_session = admin_session.extract(page_type="new", page=1)
         return admin_session.extract(username="admin", password="adminpass")
 
     def test_next_returns_new_session_resource_with_carried_session(self) -> None:
@@ -397,7 +383,7 @@ class TestSessionResourceNext:
         assert next_session.main is not admin_session.main
         assert isinstance(next_session.main, AdminPageResource)
         assert next_session.main.signature is not None
-        assert next_session.main.signature.kwargs["page_type"] == "next"
+        assert next_session.main.signature.kwargs["page_type"] == "new"
         assert next_session.main.signature.kwargs["page"] == 2
         assert next_session.session == original_session
         assert next_session.session_steps_completed == original_steps
