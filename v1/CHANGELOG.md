@@ -12,3 +12,4 @@ Under each bundle version you'll find the Datagrowth package version it ships wi
   They return the ``success`` and ``content`` of the main Resource, also when the session or its session steps have expired.
   For instance a stored ``SessionResource`` that gets loaded after its login expired still gives access to its content.
   Previously these properties raised ``DGSessionNotReady`` or ``DGSessionNotCompleted``.
+* Both ``BeautifulSoup`` and ``lxml`` are now dependencies of the bundle, because they are needed for correct HTML content parsing.
