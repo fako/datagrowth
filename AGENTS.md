@@ -87,6 +87,11 @@ Guardrails:
 - Do not add `@pytest.mark.snapshots` to tests that are not part of snapshot recording/update workflow.
 - Keep snapshot and non-snapshot behavior explicit and aligned with the same public resource flow.
 
+Exception: the Django test client extractor
+- Resources using the `django_client` extractor talk to the Django test project in-process.
+  That dependency is deterministic and needs no network, so there is no boundary to isolate.
+- Test these Resources live: don't record snapshots for them and don't mark their tests with `@pytest.mark.snapshots`.
+
 
 Database access
 ---------------
