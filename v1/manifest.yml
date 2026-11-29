@@ -8,6 +8,7 @@ includes:
   - "registry/*"
   - "utils/classes.py"
   - "utils/data.py"
+  - "utils/encoding.py"
   - "utils/datetime.py"
   - "utils/iterators.py"
   - "resources/http/extractors/*"

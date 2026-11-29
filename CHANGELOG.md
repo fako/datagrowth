@@ -16,6 +16,7 @@ This is a minor release that mainly builds upon previous releases to give more f
 * You can use ``SessionResource`` to first establish a session through for instance a login form and then extract data from the ``Resource`` specified under ``SessionResource.main``.
 * All ``PromptResource`` resources use a special extractor with a longer timeout to allow for longer generation.
 * Anthropic is now a vendor and its module contains definitions for the 5.5 family.
+* There are new utils under ``utils.encoding`` that help with figuring out encodings of responses and other data: ``get_content_type_charset``, ``decode_text_body`` and ``looks_like_text``.
 
 
 v0.22
