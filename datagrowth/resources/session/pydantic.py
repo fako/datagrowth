@@ -153,24 +153,22 @@ class SessionResource(Resource[MainResourceSignatureType], Generic[MainResourceT
 
         return resource
 
-    def _require_delegated_access(self) -> None:
-        if not self.is_ready():
-            raise DGSessionNotReady("SessionResource is not ready.", resource=self)
-        if not self.is_completed():
-            raise DGSessionNotCompleted("SessionResource is not completed.", resource=self)
-
     @property
     def success(self) -> bool:
-        self._require_delegated_access()
         return self.main.success
 
     @property
     def content(self) -> tuple[str | None, Any]:
-        self._require_delegated_access()
         return self.main.content
 
     def next(self) -> Self | None:
-        self._require_delegated_access()
+        # Check current session validity before trying to continue extracting.
+        if not self.is_ready():
+            raise DGSessionNotReady("SessionResource is not ready.", resource=self)
+        if not self.is_completed():
+            raise DGSessionNotCompleted("SessionResource is not completed.", resource=self)
+        
+        # Set the guaranteed valid Session on the next Resource to allow extraction continuation.
         next_main = self.main.next()
         if next_main is None:
             return None
