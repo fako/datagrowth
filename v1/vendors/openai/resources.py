@@ -66,7 +66,7 @@ class OpenaiPromptResource(PromptResource):
         super().handle_errors()
         if not super().success:  # failure in http layer, we don't need to handle anything else
             return None
-        if self.success:  # all (generated) data ia valid, we don't need to handle anything
+        if self.success:  # all (generated) data is valid, we don't need to handle anything
             return None
         _, data = super().content
         assert isinstance(data, dict), f"OpenaiPromptResource has unexpected content of type: {type(data)}"

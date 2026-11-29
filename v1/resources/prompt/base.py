@@ -99,6 +99,7 @@ class PromptInputsValidator(HttpInputsValidator):
 class PromptResource(HttpResource):
 
     NAMESPACE: ClassVar[Tag] = Tag(category="namespace", value="prompt_resource")
+    EXTRACTOR: ClassVar[Tag | None] = Tag(category="extractor", value="requests_llms")
     INPUTS_VALIDATOR: ClassVar[Type[InputsValidator]] = PromptInputsValidator
     MODE = DataMode.JSON
 
