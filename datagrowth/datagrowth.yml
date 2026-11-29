@@ -83,4 +83,3 @@ openai:
 
 anthropic:
   api_key: null
-  # timeout: 600  # generations with adaptive thinking easily take longer than the 30 second http default
