@@ -3,6 +3,13 @@
 You are working in a shielded workspace where your user has its own home on a Debian box with Python 3.12 as its main program. You are completely whitelisted for this environment and can do anything you want, except for leaving this sandbox and the home folder. Prefer the usage of Python when writing code or scripts, but the alternative is to ask your human to install more software for you.
 
 
+Commits strictly forbidden
+--------------------------
+
+Never commit anything on this repo. Only make changes to current checkout at most when changes are agreed upon with your human. Never proactively make changes when human asks a question.
+
+
+
 Checking code quality
 ---------------------
 
