@@ -5,7 +5,7 @@ This file keeps track of changes in the Datagrowth v1 bundle that affect project
 Under each bundle version you'll find the Datagrowth package version it ships with.
 
 
-1.0.3 (datagrowth 0.22.3)
+1.0.3 (datagrowth 0.23.0)
 -------------------------
 
 * ``SessionResource.success`` and ``SessionResource.content`` no longer require a valid session.
@@ -14,7 +14,8 @@ Under each bundle version you'll find the Datagrowth package version it ships wi
   Previously these properties raised ``DGSessionNotReady`` or ``DGSessionNotCompleted``.
 * Both ``BeautifulSoup`` and ``lxml`` are now dependencies of the bundle, because they are needed for correct HTML content parsing.
 
-1.0.4 (datagrowth 0.22.3)
+
+1.0.4 (datagrowth 0.23.0)
 -------------------------
 
 This version introduces AnthropicPromptResource with the following notes.
@@ -26,3 +27,9 @@ This version introduces AnthropicPromptResource with the following notes.
 * Trust the ``AnthropicPromptResource.handle_errors`` to correctly set status and error messages for you. In principle there is no need to override ``AnthropicPromptResource.success``. There is no way to override your own stop reasons and you should not try to.
 * If you want to figure out which model was used for a response check the response directly when debugging or trust the ``AnthropicPromptResource.llm`` is guiding it correctly when writing code.
 * All ``PromptResource`` resources now use a longer timeout extractor. So there is no need to make this longer for Anthropic specific resources.
+
+
+1.1.0 (datagrowth 0.23.1)
+-------------------------
+
+* The ``Resource.result`` now has a ``get_body`` method which tries to get the body content based on specified encodings and sniffing. This helps with storing direct downloads of for instance PDF's. Note that ``URLResource`` is the most direct and best way to do direct downloads.
