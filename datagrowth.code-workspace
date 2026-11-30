@@ -40,6 +40,6 @@
             ".vscode-server/**": true,
             ".npm/**": true,
             ".dotnet/**": true
-        },
+        }
 	}
 }
