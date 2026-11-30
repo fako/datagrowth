@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, ClassVar, Type, Self, Generic, cast
+from typing import Any, ClassVar, Literal, Type, Self, Generic, cast
 from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 import base64
@@ -11,6 +11,8 @@ from datagrowth.exceptions import DGExtractionDisabled
 from datagrowth.configuration import ConfigurationType
 from datagrowth.registry import DATAGROWTH_REGISTRY, Tag
 from datagrowth.signatures import DataBody, DataMode, DataPart, Signature, InputsValidator
+from datagrowth.utils.data import get_media_type, is_text_media_type
+from datagrowth.utils.encoding import decode_text_body, get_content_type_charset, looks_like_text
 from datagrowth.resources.protocols import (ResourceExtractorProtocol, ResourceProtocol, ResourceSignatureType,
                                             ResourceStorageProtocol)
 
@@ -18,13 +20,52 @@ from datagrowth.resources.protocols import (ResourceExtractorProtocol, ResourceP
 class Result(BaseModel):
     content_type: str
     head: dict[str, str] = Field(default_factory=dict)
-    body: str | None = None
+    # The storage form of the body. Read it through get_body, which undoes the body_encoding.
+    body: str | None = None  # read through get_body instead to undo encodings
+    body_encoding: Literal["text", "base64"] = "text"
     errors: str | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     model_config = {
         "frozen": True
     }
+
+    @classmethod
+    def from_bytes(cls, content_type: str | None, head: dict[str, str], data: bytes | None) -> Result:
+        """
+        Creates a Result from a raw body.
+        Text media types get decoded to str, see decode_text_body for how the charset gets determined.
+        Everything else is binary and gets stored as base64, so that no byte gets lost.
+        Bodies without a (known) media type are stored as text only when they are clean UTF-8 without NUL bytes.
+        """
+        content_type = content_type or "unknown/unknown"
+        if data is None:
+            return cls(content_type=content_type, head=head, body=None)
+        media_type = get_media_type(content_type)
+        is_text = is_text_media_type(media_type) or (media_type == "unknown/unknown" and looks_like_text(data))
+        if is_text:
+            return cls(content_type=content_type, head=head, body=decode_text_body(data, content_type))
+        return cls(content_type=content_type, head=head, body=base64.b64encode(data).decode("ascii"),
+                   body_encoding="base64")
+
+    @property
+    def media_type(self) -> str:
+        return get_media_type(self.content_type)
+
+    @property
+    def charset(self) -> str | None:
+        return get_content_type_charset(self.content_type)
+
+    def get_body(self) -> str | bytes | None:
+        """
+        Returns the body as str for text and as bytes for binary content, or None when there is no body.
+        Results stored before body_encoding existed load as text and return their str unchanged.
+        """
+        if self.body is None:
+            return None
+        if self.body_encoding == "base64":
+            return base64.b64decode(self.body)
+        return self.body
 
     @field_validator("created_at", mode="after")
     @classmethod
@@ -177,8 +218,8 @@ class Resource(BaseModel, Generic[ResourceSignatureType]):
     def content(self) -> tuple[str | None, Any]:
         if self.result is None:
             return None, None
-        data = self.result.body if self.success else self.result.errors
-        return self.result.content_type, data
+        data = self.result.get_body() if self.success else self.result.errors
+        return self.result.media_type, data
 
     def prepare_inputs(self, inputs: InputsValidator) -> ResourceSignatureType:
         raise NotImplementedError

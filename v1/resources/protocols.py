@@ -71,7 +71,8 @@ class ResourceProtocol(Protocol):
     @property
     def content(self) -> tuple[str | None, Any]:
         """
-        This method returns the content_type and data from the resource.
+        This method returns the media type and data from the resource.
+        The media type is lowercased and without parameters like charset, see Result.media_type.
         """
         ...
 
@@ -115,13 +116,13 @@ class ResourceStorageProtocol(Protocol):
     def load(self, signature: Signature, load_as: type[ResourceProtocol] | None = None) -> ResourceProtocol | None:
         ...
 
-    def read(self, signature: Signature, filename: str) -> bytes | str:
+    def read(self, signature: Signature, filename: str, *, as_bytes: bool = False) -> bytes | str:
         ...
 
     def write(self, signature: Signature, filename: str, data: bytes | str) -> Path:
         ...
 
-    def read_tmp(self, filename: str) -> bytes | str:
+    def read_tmp(self, filename: str, *, as_bytes: bool = False) -> bytes | str:
         ...
 
     def write_tmp(self, filename: str, data: bytes | str) -> Path:

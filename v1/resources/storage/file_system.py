@@ -89,7 +89,12 @@ class FileSystemStorage:
         loaded = load_cls.model_validate_json(path.read_text(encoding="utf-8"))
         return cast(ResourceProtocol, loaded)
 
-    def read(self, signature: Signature, filename: str) -> bytes | str:
+    def read(self, signature: Signature, filename: str, *, as_bytes: bool = False) -> bytes | str:
+        """
+        Reads a file from the signature directory.
+        Returns str when the file decodes as UTF-8 and bytes otherwise, unless as_bytes is True,
+        which always returns the bytes as stored. Use as_bytes for binary files like snapshots of PDFs.
+        """
         if not self.config.allow_read:
             raise PermissionError("Reading files is disabled by storage config (allow_read=false).")
 
@@ -103,6 +108,8 @@ class FileSystemStorage:
 
         target = self._get_storage_directory(signature) / filename_path.name
         data = target.read_bytes()
+        if as_bytes:
+            return data
         try:
             return data.decode("utf-8")
         except UnicodeDecodeError:
@@ -128,7 +135,10 @@ class FileSystemStorage:
             path.write_bytes(data)
         return path
 
-    def read_tmp(self, filename: str) -> bytes | str:
+    def read_tmp(self, filename: str, *, as_bytes: bool = False) -> bytes | str:
+        """
+        Reads a file from the tmp directory. See read for how as_bytes affects the return type.
+        """
         if not self.config.allow_read:
             raise PermissionError("Reading files is disabled by storage config (allow_read=false).")
 
@@ -142,6 +152,8 @@ class FileSystemStorage:
 
         path = self._resolve_directory("tmp") / filename_path.name
         data = path.read_bytes()
+        if as_bytes:
+            return data
         try:
             return data.decode("utf-8")
         except UnicodeDecodeError:

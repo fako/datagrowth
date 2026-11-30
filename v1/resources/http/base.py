@@ -11,7 +11,7 @@ from datagrowth.registry import Tag
 from datagrowth.signatures import DataBody, DataMode, DataPart, InputsSecurityLevel, InputsValidator
 from datagrowth.resources.http.signature import HttpAuth, HttpSignature, HttpMethod
 from datagrowth.resources.pydantic import Resource
-from datagrowth.utils.data import is_json_mimetype
+from datagrowth.utils.data import is_json_media_type, is_ndjson_media_type, loads_ndjson
 
 
 class HttpInputsValidator(InputsValidator):
@@ -237,17 +237,20 @@ class HttpResource(Resource[HttpSignature]):
     def content(self) -> tuple[str | None, Any]:
         if self.result is None:
             return None, None
-        content_type = (self.result.content_type or "unknown/unknown").split(";", 1)[0].strip().lower()
-        body = self.result.body
-        if body is None:
-            return content_type, None
-        if is_json_mimetype(content_type):
-            return content_type, json.loads(body)
-        if content_type == "text/html":
-            return content_type, BeautifulSoup(body, "html.parser")
-        if content_type in {"text/xml", "application/xml"}:
-            return content_type, BeautifulSoup(body, "xml")
-        return content_type, body
+        media_type = self.result.media_type
+        body = self.result.get_body()
+        if body is None or isinstance(body, bytes):
+            return media_type, body
+        # NDJSON is also JSON, so it gets checked first
+        if is_ndjson_media_type(media_type):
+            return media_type, loads_ndjson(body)
+        if is_json_media_type(media_type):
+            return media_type, json.loads(body)
+        if media_type == "text/html":
+            return media_type, BeautifulSoup(body, "html.parser")
+        if media_type in {"text/xml", "application/xml"}:
+            return media_type, BeautifulSoup(body, "xml")
+        return media_type, body
 
     def handle_errors(self) -> None:
         """

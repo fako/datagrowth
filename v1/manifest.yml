@@ -27,7 +27,7 @@ renames:
 
 version:
   file: version.py
-  bundle_version: "1.0.4"
+  bundle_version: "1.1.0"
 
 requirements:
   copy_from: requirements/dependencies.txt
