@@ -219,7 +219,7 @@ class Resource(BaseModel, Generic[ResourceSignatureType]):
         if self.result is None:
             return None, None
         data = self.result.get_body() if self.success else self.result.errors
-        return self.result.content_type, data
+        return self.result.media_type, data
 
     def prepare_inputs(self, inputs: InputsValidator) -> ResourceSignatureType:
         raise NotImplementedError

@@ -71,7 +71,8 @@ class ResourceProtocol(Protocol):
     @property
     def content(self) -> tuple[str | None, Any]:
         """
-        This method returns the content_type and data from the resource.
+        This method returns the media type and data from the resource.
+        The media type is lowercased and without parameters like charset, see Result.media_type.
         """
         ...
 
