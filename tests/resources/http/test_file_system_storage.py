@@ -228,6 +228,23 @@ def test_storage_write_and_read_use_tmp_directory(resource: HttpResourceMock, mo
     assert (tmp_path / "data" / "httpresourcemock" / str(extracted.signature.hash) / "tmp.bin").exists() is False
 
 
+def test_storage_read_as_bytes(resource: HttpResourceMock, mocked_session: Mock, tmp_path: Path) -> None:
+    mocked_session.send.return_value = make_response(200, "{\"ok\": true}")
+    configure_storage(resource, root=tmp_path, snapshots=False)
+    assert isinstance(resource.storage, FileSystemStorage)
+
+    extracted = resource.extract("get", "books", slug="python", page="1")
+    assert extracted.signature is not None
+    # Binary data that happens to be valid UTF-8 would come back as str without as_bytes
+    resource.storage.write(extracted.signature, "blob.bin", b"%PDF")
+    resource.storage.write_tmp("tmp.bin", b"%PDF")
+
+    assert resource.storage.read(extracted.signature, "blob.bin") == "%PDF"
+    assert resource.storage.read(extracted.signature, "blob.bin", as_bytes=True) == b"%PDF"
+    assert resource.storage.read_tmp("tmp.bin") == "%PDF"
+    assert resource.storage.read_tmp("tmp.bin", as_bytes=True) == b"%PDF"
+
+
 def test_storage_write_rejects_absolute_filename(resource: HttpResourceMock, mocked_session: Mock, tmp_path: Path) -> None:  # noqa: E501
     mocked_session.send.return_value = make_response(200, "{\"ok\": true}")
     configure_storage(resource, root=tmp_path, snapshots=False)

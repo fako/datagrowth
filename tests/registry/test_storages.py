@@ -20,13 +20,13 @@ class MockStorage:
     def load(self, signature: Signature, load_as: type[ResourceProtocol] | None = None) -> ResourceProtocol | None:
         return None
 
-    def read(self, signature: Signature, filename: str) -> bytes | str:
+    def read(self, signature: Signature, filename: str, *, as_bytes: bool = False) -> bytes | str:
         return b""
 
     def write(self, signature: Signature, filename: str, data: bytes | str) -> Path:
         return Path(filename)
 
-    def read_tmp(self, filename: str) -> bytes | str:
+    def read_tmp(self, filename: str, *, as_bytes: bool = False) -> bytes | str:
         return b""
 
     def write_tmp(self, filename: str, data: bytes | str) -> Path:
