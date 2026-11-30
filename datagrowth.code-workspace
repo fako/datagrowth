@@ -26,5 +26,20 @@
 			".dotnet": true,
 			".cache": true
         },
+		 "files.watcherExclude": {
+            "**/.git/objects/**": true,
+            "**/.git/subtree-cache/**": true,
+            "**/__pycache__/**": true,
+            "**/node_modules/**": true,
+            "venv/**": true,
+            "staticfiles/**": true,
+            "data/**": true,
+            ".claude/**": true,
+            ".claude.json": true,
+            ".cache/**": true,
+            ".vscode-server/**": true,
+            ".npm/**": true,
+            ".dotnet/**": true
+        },
 	}
 }
