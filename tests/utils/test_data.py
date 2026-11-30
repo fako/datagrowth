@@ -1,7 +1,10 @@
 from typing import Any
 from unittest import TestCase
 
+import pytest
+
 from datagrowth.utils import reach, override_dict, is_json_mimetype
+from datagrowth.utils.data import get_media_type, is_text_mimetype, is_xml_mimetype
 
 
 class TestPythonReach(TestCase):
@@ -133,3 +136,46 @@ class TestIsJSONMimetype(TestCase):
         self.assertTrue(is_json_mimetype("application/vnd.api+json"))
         self.assertFalse(is_json_mimetype("application/pdf"))
         self.assertFalse(is_json_mimetype("text/html"))
+
+
+@pytest.mark.parametrize("content_type,media_type", [
+    ("Text/HTML; Charset=UTF-8", "text/html"),
+    (" application/json ", "application/json"),
+    ("", "unknown/unknown"),
+    (None, "unknown/unknown"),
+])
+def test_get_media_type(content_type: str | None, media_type: str) -> None:
+    assert get_media_type(content_type) == media_type
+
+
+@pytest.mark.parametrize("content_type", [
+    "application/json", "application/json; charset=utf-8", "Application/JSON", "text/json", "application/x-json",
+    "application/problem+json", "application/ld+json",
+    # The legacy pattern application/(.*)json matched NDJSON, so it stays JSON for existing callers
+    "application/x-ndjson", "application/ndjson", "application/jsonl",
+])
+def test_is_json_mimetype_matches(content_type: str) -> None:
+    assert is_json_mimetype(content_type) is True
+
+
+@pytest.mark.parametrize("content_type", ["image/svg+xml", "image/json", "application/pdf", "text/html", "", None])
+def test_is_json_mimetype_rejects(content_type: str | None) -> None:
+    assert is_json_mimetype(content_type) is False
+
+
+@pytest.mark.parametrize("content_type,is_xml", [
+    ("application/xml", True), ("text/xml; charset=utf-8", True), ("application/atom+xml", True),
+    ("image/svg+xml", True), ("text/html", False), ("application/json", False), (None, False),
+])
+def test_is_xml_mimetype(content_type: str | None, is_xml: bool) -> None:
+    assert is_xml_mimetype(content_type) is is_xml
+
+
+@pytest.mark.parametrize("content_type,is_text", [
+    ("text/plain", True), ("text/csv", True), ("application/json", True), ("application/xml", True),
+    ("application/atom+xml", True), ("application/javascript", True), ("application/x-www-form-urlencoded", True),
+    ("application/pdf", False), ("image/png", False), ("application/octet-stream", False),
+    ("unknown/unknown", False), (None, False),
+])
+def test_is_text_mimetype(content_type: str | None, is_text: bool) -> None:
+    assert is_text_mimetype(content_type) is is_text
