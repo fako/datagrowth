@@ -2,6 +2,7 @@ from typing import Any, Callable
 
 import re
 import copy
+import json
 
 
 # Deprecated: use is_json_media_type instead. Kept for code that still imports it.
@@ -92,11 +93,12 @@ def override_dict(parent, child):
 
 TEXT_MEDIA_TYPES = frozenset({
     "application/javascript",
-    "application/x-ndjson",
     "application/x-www-form-urlencoded",
 })
-# Newline delimited JSON matched the JSON_MIMETYPE_PATTERN, so it stays JSON for existing callers.
-NDJSON_SUBTYPES = frozenset({"ndjson", "x-ndjson", "jsonl"})
+# Newline delimited JSON and JSON Lines are the same format under different names.
+NDJSON_SUBTYPES = frozenset({"ndjson", "x-ndjson", "jsonl", "x-jsonl", "jsonlines", "x-jsonlines"})
+# Splits subtypes like "ld+json", "x-json" and "x-amz-json-1.1" into tokens that may contain "json".
+SUBTYPE_TOKEN_SEPARATORS = re.compile(r"[-+.]")
 
 
 def get_media_type(content_type: str | None) -> str:
@@ -109,11 +111,24 @@ def get_media_type(content_type: str | None) -> str:
 
 
 def is_json_media_type(content_type: str | None) -> bool:
+    """
+    Returns True for application and text media types that hold JSON, which includes NDJSON.
+    Matches "json" as a token of the subtype, like "json", "x-json", "ld+json" or "x-amz-json-1.1".
+    """
     media_type = get_media_type(content_type)
     main_type, _, subtype = media_type.partition("/")
     if main_type not in ("application", "text"):
         return False
-    return subtype in ("json", "x-json") or subtype.endswith("+json") or subtype in NDJSON_SUBTYPES
+    return "json" in SUBTYPE_TOKEN_SEPARATORS.split(subtype) or subtype in NDJSON_SUBTYPES
+
+
+def is_ndjson_media_type(content_type: str | None) -> bool:
+    """
+    Returns True for newline delimited JSON, also known as JSON Lines.
+    """
+    media_type = get_media_type(content_type)
+    main_type, _, subtype = media_type.partition("/")
+    return main_type in ("application", "text") and subtype in NDJSON_SUBTYPES
 
 
 def is_json_mimetype(mimetype: str | None) -> bool:
@@ -140,3 +155,16 @@ def is_text_media_type(content_type: str | None) -> bool:
         or is_xml_media_type(media_type)
         or media_type in TEXT_MEDIA_TYPES
     )
+
+
+def loads_ndjson(data: str | bytes) -> list[Any]:
+    """
+    Parses newline delimited JSON (JSON Lines) into a list with one item per line.
+    Empty lines are skipped, which includes the trailing newline. Lines may end with CRLF.
+    Only line feeds separate records, other Unicode line breaks can be part of a JSON string.
+
+    TODO: needs to iterate instead of load into memory
+    """
+    if isinstance(data, bytes):
+        data = data.decode("utf-8-sig")
+    return [json.loads(line) for line in data.split("\n") if line.strip()]

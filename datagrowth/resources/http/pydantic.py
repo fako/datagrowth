@@ -11,7 +11,7 @@ from datagrowth.registry import Tag
 from datagrowth.signatures import DataBody, DataMode, DataPart, InputsSecurityLevel, InputsValidator
 from datagrowth.resources.http.signature import HttpAuth, HttpSignature, HttpMethod
 from datagrowth.resources.pydantic import Resource
-from datagrowth.utils.data import is_json_media_type
+from datagrowth.utils.data import is_json_media_type, is_ndjson_media_type, loads_ndjson
 
 
 class HttpInputsValidator(InputsValidator):
@@ -241,6 +241,9 @@ class HttpResource(Resource[HttpSignature]):
         body = self.result.get_body()
         if body is None or isinstance(body, bytes):
             return media_type, body
+        # NDJSON is also JSON, so it gets checked first
+        if is_ndjson_media_type(media_type):
+            return media_type, loads_ndjson(body)
         if is_json_media_type(media_type):
             return media_type, json.loads(body)
         if media_type == "text/html":

@@ -1,10 +1,12 @@
 from typing import Any
 from unittest import TestCase
+import json
 
 import pytest
 
 from datagrowth.utils import reach, override_dict, is_json_mimetype
-from datagrowth.utils.data import get_media_type, is_json_media_type, is_text_media_type, is_xml_media_type
+from datagrowth.utils.data import (get_media_type, is_json_media_type, is_ndjson_media_type, is_text_media_type,
+                                   is_xml_media_type, loads_ndjson)
 
 
 class TestPythonReach(TestCase):
@@ -150,15 +152,20 @@ def test_get_media_type(content_type: str | None, media_type: str) -> None:
 
 @pytest.mark.parametrize("content_type", [
     "application/json", "application/json; charset=utf-8", "Application/JSON", "text/json", "application/x-json",
-    "application/problem+json", "application/ld+json",
+    "text/x-json", "application/problem+json", "application/ld+json", "application/geo+json",
+    "application/vnd.api+json", "application/json-patch+json", "application/merge-patch+json",
+    "application/x-amz-json-1.1",
     # The legacy pattern application/(.*)json matched NDJSON, so it stays JSON for existing callers
-    "application/x-ndjson", "application/ndjson", "application/jsonl",
+    "application/x-ndjson", "application/ndjson", "application/jsonl", "application/x-jsonlines",
 ])
 def test_is_json_media_type_matches(content_type: str) -> None:
     assert is_json_media_type(content_type) is True
 
 
-@pytest.mark.parametrize("content_type", ["image/svg+xml", "image/json", "application/pdf", "text/html", "", None])
+@pytest.mark.parametrize("content_type", [
+    "image/svg+xml", "image/json", "application/pdf", "text/html", "application/jsonp", "application/json5",
+    "application/javascript", "", None,
+])
 def test_is_json_media_type_rejects(content_type: str | None) -> None:
     assert is_json_media_type(content_type) is False
 
@@ -179,3 +186,47 @@ def test_is_xml_media_type(content_type: str | None, is_xml: bool) -> None:
 ])
 def test_is_text_media_type(content_type: str | None, is_text: bool) -> None:
     assert is_text_media_type(content_type) is is_text
+
+
+@pytest.mark.parametrize("content_type,is_ndjson", [
+    ("application/x-ndjson", True), ("application/ndjson; charset=utf-8", True), ("application/jsonl", True),
+    ("application/x-jsonl", True), ("application/jsonlines", True), ("application/x-jsonlines", True),
+    ("text/x-ndjson", True), ("application/json", False), ("application/ld+json", False), (None, False),
+])
+def test_is_ndjson_media_type(content_type: str | None, is_ndjson: bool) -> None:
+    assert is_ndjson_media_type(content_type) is is_ndjson
+
+
+@pytest.mark.parametrize("data", [
+    '{"a": 1}\n{"a": 2}\n',
+    '{"a": 1}\n{"a": 2}',
+    '{"a": 1}\r\n{"a": 2}\r\n',
+    '\n{"a": 1}\n\n  \n{"a": 2}\n\n',
+    b'{"a": 1}\n{"a": 2}\n',
+    b'\xef\xbb\xbf{"a": 1}\n{"a": 2}\n',
+])
+def test_loads_ndjson(data: str | bytes) -> None:
+    assert loads_ndjson(data) == [{"a": 1}, {"a": 2}]
+
+
+def test_loads_ndjson_single_record() -> None:
+    assert loads_ndjson('{"a": 1}\n') == [{"a": 1}]
+
+
+def test_loads_ndjson_empty() -> None:
+    assert loads_ndjson("") == []
+    assert loads_ndjson("\n") == []
+
+
+def test_loads_ndjson_any_json_value() -> None:
+    assert loads_ndjson('[1, 2]\n"text"\n3\nnull\n') == [[1, 2], "text", 3, None]
+
+
+def test_loads_ndjson_only_splits_on_line_feeds() -> None:
+    # A JSON string may hold Unicode line separators, which str.splitlines would split on
+    assert loads_ndjson('{"a": "x\u2028y"}\n') == [{"a": "x\u2028y"}]
+
+
+def test_loads_ndjson_invalid_line() -> None:
+    with pytest.raises(json.JSONDecodeError):
+        loads_ndjson('{"a": 1}\nnot json\n')

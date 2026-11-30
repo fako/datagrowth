@@ -447,6 +447,13 @@ def test_resource_content_returns_media_type(resource: HttpResourceMock) -> None
     assert resource.content == ("application/json", {"ok": True})
 
 
+def test_resource_content_parses_ndjson(resource: HttpResourceMock) -> None:
+    resource.status = 200
+    resource.result = Result(content_type="application/x-ndjson", body="{\"id\": 1}\n{\"id\": 2}\n")
+
+    assert resource.content == ("application/x-ndjson", [{"id": 1}, {"id": 2}])
+
+
 def test_resource_content_returns_binary_bodies_as_bytes(resource: HttpResourceMock) -> None:
     resource.status = 200
     resource.result = Result.from_bytes("application/pdf", {}, b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
