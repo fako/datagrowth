@@ -227,6 +227,7 @@ uses `result.charset`.
   `media_type` names instead.
 - Keep `is_json_mimetype` as a deprecated alias, because `processors/input/extraction.py`, the legacy `generic.py` and
   user code import it. Keep `JSON_MIMETYPE_PATTERN` too, marked deprecated.
+- **Tests** for these helpers live in `tests/utils/test_data.py` since C1. Rename them along with the helpers.
 
 ### C3. NDJSON stays supported
 
@@ -255,7 +256,7 @@ so don't take that part of the patch. Instead:
 - Don't upstream `VERSION = "1.0.2+automate.1"` (it leaks into the User-Agent) or the changelog block in `version.py`.
   Its content goes into `CHANGELOG.md` and the commit messages.
 
-### C5. Release
+## D. Release (publication)
 
 1. `datagrowth/version.py` → `0.23.0`; `bundle_version` → `1.1.0`; add `utils/encoding.py` to the manifest; rebuild,
    then diff `v1/` against `automate_datagrowth/`. The only expected differences are the deviations listed above.
