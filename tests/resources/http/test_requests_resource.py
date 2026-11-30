@@ -7,6 +7,7 @@ from unittest.mock import Mock
 from pathlib import Path
 import pytest
 import requests
+from bs4 import BeautifulSoup
 from requests.models import Response
 from requests.structures import CaseInsensitiveDict
 from pydantic import ValidationError
@@ -387,6 +388,30 @@ def test_resource_extract_retries_on_retryable_status(resource: HttpResourceMock
     assert extracted_resource.status == 200
     assert mocked_session.send.call_count == 2
 
+
+def test_resource_extract_keeps_binary_bodies(resource: HttpResourceMock, mocked_session: Mock) -> None:
+    pdf = b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n" + bytes(range(256))
+    mocked_session.send.return_value = make_response(200, pdf, {"content-type": "application/pdf"})
+
+    extracted_resource = resource.extract("get", "books", slug="python", page="1")
+
+    assert extracted_resource.result is not None
+    assert extracted_resource.result.body_encoding == "base64"
+    assert extracted_resource.content == ("application/pdf", pdf)
+
+
+def test_resource_extract_ignores_response_encoding(resource: HttpResourceMock, mocked_session: Mock) -> None:
+    response = make_response(200, "<p>café €</p>", {"content-type": "text/html"})
+    # Requests reports ISO-8859-1 for any text/* response without a charset, which would garble this UTF-8 body
+    assert requests.utils.get_encoding_from_headers(response.headers) == "ISO-8859-1"
+    mocked_session.send.return_value = response
+
+    extracted_resource = resource.extract("get", "books", slug="python", page="1")
+
+    assert extracted_resource.result is not None
+    assert extracted_resource.result.get_body() == "<p>café €</p>"
+
+
 # ==============================
 # results, success, errors
 # ==============================
@@ -413,6 +438,46 @@ def test_resource_content_parses_body_on_non_success(resource: HttpResourceMock)
     content_type, data = resource.content
     assert content_type == "application/json"
     assert data == {"ok": False}
+
+
+def test_resource_content_returns_media_type(resource: HttpResourceMock) -> None:
+    resource.status = 200
+    resource.result = Result(content_type="Application/JSON; charset=utf-8", body="{\"ok\": true}")
+
+    assert resource.content == ("application/json", {"ok": True})
+
+
+def test_resource_content_returns_binary_bodies_as_bytes(resource: HttpResourceMock) -> None:
+    resource.status = 200
+    resource.result = Result.from_bytes("application/pdf", {}, b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+
+    assert resource.content == ("application/pdf", b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+
+
+@pytest.mark.parametrize("content_type", ["text/html", "text/xml", "application/xml"])
+def test_resource_content_parses_markup(resource: HttpResourceMock, content_type: str) -> None:
+    resource.status = 200
+    resource.result = Result(content_type=content_type, body="<root><p>text</p></root>")
+
+    media_type, data = resource.content
+    assert media_type == content_type
+    assert isinstance(data, BeautifulSoup)
+    paragraph = data.find("p")
+    assert paragraph is not None and paragraph.text == "text"
+
+
+def test_resource_content_returns_other_text_as_str(resource: HttpResourceMock) -> None:
+    resource.status = 200
+    resource.result = Result(content_type="text/plain", body="text")
+
+    assert resource.content == ("text/plain", "text")
+
+
+def test_resource_content_without_body(resource: HttpResourceMock) -> None:
+    resource.status = 200
+    resource.result = Result(content_type="application/pdf")
+
+    assert resource.content == ("application/pdf", None)
 
 
 def test_resource_handle_errors_raises_40x(resource: HttpResourceMock) -> None:

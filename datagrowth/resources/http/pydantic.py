@@ -237,10 +237,10 @@ class HttpResource(Resource[HttpSignature]):
     def content(self) -> tuple[str | None, Any]:
         if self.result is None:
             return None, None
-        content_type = (self.result.content_type or "unknown/unknown").split(";", 1)[0].strip().lower()
-        body = self.result.body
-        if body is None:
-            return content_type, None
+        content_type = self.result.media_type
+        body = self.result.get_body()
+        if body is None or isinstance(body, bytes):
+            return content_type, body
         if is_json_mimetype(content_type):
             return content_type, json.loads(body)
         if content_type == "text/html":

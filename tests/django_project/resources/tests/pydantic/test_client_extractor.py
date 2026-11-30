@@ -6,6 +6,7 @@ from typing import ClassVar, Type
 from unittest.mock import MagicMock
 
 import pytest
+from django.http import HttpResponse
 from django.test import Client
 
 from datagrowth.configuration import create_config
@@ -225,6 +226,20 @@ class TestDjangoClientExtractor:
         assert result.status == 500
         assert result.result is not None
         assert result.result.errors == "Connection failed"
+
+    @pytest.mark.parametrize("body,content_type,expected", [
+        ("<p>café</p>".encode("latin-1"), "text/html; charset=ISO-8859-1", "<p>café</p>"),
+        (b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n", "application/pdf", b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"),
+    ])
+    def test_result_from_response_decodes_text_and_keeps_binary(self, body, content_type, expected):
+        config = create_config("http_resource", {})
+        extractor = DjangoClientExtractor(config)
+
+        result = extractor._result_from_response(HttpResponse(body, content_type=content_type))
+
+        assert result.content_type == content_type
+        assert result.body_encoding == ("base64" if isinstance(expected, bytes) else "text")
+        assert result.get_body() == expected
 
 
 @pytest.mark.django_db

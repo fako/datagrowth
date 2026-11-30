@@ -35,19 +35,8 @@ class DjangoClientExtractor:
             cookie_parts = [f"{key}={morsel.value}" for key, morsel in self._client.cookies.items()]
             if cookie_parts:
                 headers["set-cookie"] = "; ".join(cookie_parts)
-        # Create the Result
-        content = response.content
-        if content is None:
-            body = None
-        elif isinstance(content, str):
-            body = content
-        else:
-            body = content.decode("utf-8", "replace")
-        return Result(
-            content_type=headers.get("content-type", "unknown/unknown"),
-            head=headers,
-            body=body,
-        )
+        # Create the Result from the raw body
+        return Result.from_bytes(headers.get("content-type"), headers, response.content)
 
     def _apply_auth_cookies(self, signature: HttpSignature) -> None:
         """Parse cookies from auth headers and set them on the test client."""

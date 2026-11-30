@@ -30,18 +30,7 @@ class RequestsExtractor:
     @staticmethod
     def _result_from_response(response: requests.Response) -> Result:
         headers = {key.lower(): value for key, value in response.headers.items()}
-        content = response.content
-        if content is None:
-            body = None
-        elif isinstance(content, str):
-            body = content
-        else:
-            body = content.decode("utf-8", "replace")
-        return Result(
-            content_type=headers.get("content-type", "unknown/unknown"),
-            head=headers,
-            body=body,
-        )
+        return Result.from_bytes(headers.get("content-type"), headers, response.content)
 
     def _to_request(self, signature: HttpSignature) -> requests.Request:
         # Normalize headers
