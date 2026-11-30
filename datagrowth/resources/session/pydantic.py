@@ -11,6 +11,7 @@ from datagrowth.exceptions import (DGResourceException, DGExtractionDisabled, DG
                                    DGSessionNotCompleted, DGSessionInputRequired)
 from datagrowth.registry import Tag
 from datagrowth.signatures import Signature
+from datagrowth.utils.data import get_media_type, is_json_mimetype, is_text_mimetype
 from datagrowth.resources.protocols import ResourceProtocol, ResourceExtractorProtocol, ResourceStorageProtocol
 from datagrowth.resources.pydantic import Resource
 
@@ -202,7 +203,7 @@ class SessionResource(Resource[MainResourceSignatureType], Generic[MainResourceT
         content_type, data = self.main.content
         if not data:
             return
-        extension = self._snapshot_extension(content_type)
+        extension = self._snapshot_extension(content_type, data)
         storage.write(self.signature, f"main.{extension}", self._serialize_snapshot_content(data, extension))
 
     #####################
@@ -242,6 +243,8 @@ class SessionResource(Resource[MainResourceSignatureType], Generic[MainResourceT
         self.main.signature = main_signature
         # Extract using the prepared signature (no args = uses existing signature)
         main = self.main.extract()
+        # Extraction returns another instance when it loads a stored main Resource instead of updating this one
+        self.main = main
         self.update(main)
         return None
 
@@ -337,19 +340,22 @@ class SessionResource(Resource[MainResourceSignatureType], Generic[MainResourceT
         return Signature
 
     @staticmethod
-    def _snapshot_extension(content_type: str | None) -> str:
+    def _snapshot_extension(content_type: str | None, data: Any = None) -> str:
         if content_type is None:
             return "txt"
-        media_type = content_type.split(";", 1)[0].strip().lower()
-        if media_type in ("application/json", "application/ld+json") or media_type.endswith("+json"):
+        media_type = get_media_type(content_type)
+        if is_json_mimetype(media_type):
             return "json"
         if media_type == "text/html":
             return "html"
-        if media_type == "text/plain":
+        if media_type == "application/pdf":
+            return "pdf"
+        if is_text_mimetype(media_type):
             return "txt"
-        if media_type.startswith("text/"):
+        # Result.from_bytes stores unknown bodies as text when they look like text and as bytes otherwise
+        if media_type == "unknown/unknown" and not isinstance(data, bytes):
             return "txt"
-        return "txt"
+        return "bin"
 
     @staticmethod
     def _serialize_snapshot_content(data: Any, extension: str) -> bytes | str:
