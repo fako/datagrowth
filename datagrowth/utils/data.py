@@ -4,6 +4,7 @@ import re
 import copy
 
 
+# Deprecated: use is_json_media_type instead. Kept for code that still imports it.
 JSON_MIMETYPE_PATTERN = re.compile("application/(.*)json")
 
 
@@ -98,37 +99,44 @@ TEXT_MEDIA_TYPES = frozenset({
 NDJSON_SUBTYPES = frozenset({"ndjson", "x-ndjson", "jsonl"})
 
 
-def get_media_type(mimetype: str | None) -> str:
+def get_media_type(content_type: str | None) -> str:
     """
     Returns the media type of a Content-Type value lowercased and without parameters.
     An empty or missing value becomes "unknown/unknown".
     """
-    media_type = (mimetype or "").split(";", 1)[0].strip().lower()
+    media_type = (content_type or "").split(";", 1)[0].strip().lower()
     return media_type or "unknown/unknown"
 
 
-def is_json_mimetype(mimetype: str | None) -> bool:
-    media_type = get_media_type(mimetype)
+def is_json_media_type(content_type: str | None) -> bool:
+    media_type = get_media_type(content_type)
     main_type, _, subtype = media_type.partition("/")
     if main_type not in ("application", "text"):
         return False
     return subtype in ("json", "x-json") or subtype.endswith("+json") or subtype in NDJSON_SUBTYPES
 
 
-def is_xml_mimetype(mimetype: str | None) -> bool:
-    media_type = get_media_type(mimetype)
+def is_json_mimetype(mimetype: str | None) -> bool:
+    """
+    Deprecated: use is_json_media_type instead. Kept for code that still imports it.
+    """
+    return is_json_media_type(mimetype)
+
+
+def is_xml_media_type(content_type: str | None) -> bool:
+    media_type = get_media_type(content_type)
     return media_type in ("application/xml", "text/xml") or media_type.endswith("+xml")
 
 
-def is_text_mimetype(mimetype: str | None) -> bool:
+def is_text_media_type(content_type: str | None) -> bool:
     """
     Returns True for media types whose bodies are text and should get decoded to str.
     Unknown media types return False; callers decide whether to sniff those.
     """
-    media_type = get_media_type(mimetype)
+    media_type = get_media_type(content_type)
     return (
         media_type.startswith("text/")
-        or is_json_mimetype(media_type)
-        or is_xml_mimetype(media_type)
+        or is_json_media_type(media_type)
+        or is_xml_media_type(media_type)
         or media_type in TEXT_MEDIA_TYPES
     )

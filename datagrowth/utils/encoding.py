@@ -1,7 +1,7 @@
 import codecs
 import re
 
-from datagrowth.utils.data import get_media_type, is_json_mimetype, is_xml_mimetype
+from datagrowth.utils.data import get_media_type, is_json_media_type, is_xml_media_type
 
 
 # Byte order marks that identify an encoding regardless of what headers say.
@@ -49,7 +49,7 @@ def _sniff_document_charset(data: bytes, media_type: str) -> str | None:
     head = data[:CHARSET_SNIFF_LENGTH]
     if media_type == "text/html":
         match = HTML_CHARSET_PATTERN.search(head)
-    elif is_xml_mimetype(media_type):
+    elif is_xml_media_type(media_type):
         match = XML_ENCODING_PATTERN.search(head)
     else:
         return None
@@ -73,7 +73,7 @@ def decode_text_body(data: bytes, content_type: str | None) -> str:
     charset = get_content_type_charset(content_type) or _sniff_document_charset(data, media_type)
     if charset is not None:
         return data.decode(charset, "replace")
-    if is_json_mimetype(media_type):
+    if is_json_media_type(media_type):
         return data.decode("utf-8", "replace")
     try:
         return data.decode("utf-8")

@@ -108,12 +108,12 @@ class HttpTikaResource(MicroServiceResource):
 
     @property
     def content(self) -> tuple[str | None, Any]:
-        content_type, data = super().content
+        media_type, data = super().content
         if not isinstance(data, list):
-            return content_type, data
+            return media_type, data
         if len(data) > 1 and not self.config.multifile:
-            return content_type, data[0]
-        return content_type, data[0]
+            return media_type, data[0]
+        return media_type, data[0]
 
     def close_snapshot(self, storage: ResourceStorageProtocol) -> None:
         assert self.signature is not None, "Expected signature to be set before closing snapshot."

@@ -11,7 +11,7 @@ from datagrowth.exceptions import DGExtractionDisabled
 from datagrowth.configuration import ConfigurationType
 from datagrowth.registry import DATAGROWTH_REGISTRY, Tag
 from datagrowth.signatures import DataBody, DataMode, DataPart, Signature, InputsValidator
-from datagrowth.utils.data import get_media_type, is_text_mimetype
+from datagrowth.utils.data import get_media_type, is_text_media_type
 from datagrowth.utils.encoding import decode_text_body, get_content_type_charset, looks_like_text
 from datagrowth.resources.protocols import (ResourceExtractorProtocol, ResourceProtocol, ResourceSignatureType,
                                             ResourceStorageProtocol)
@@ -42,7 +42,7 @@ class Result(BaseModel):
         if data is None:
             return cls(content_type=content_type, head=head, body=None)
         media_type = get_media_type(content_type)
-        is_text = is_text_mimetype(media_type) or (media_type == "unknown/unknown" and looks_like_text(data))
+        is_text = is_text_media_type(media_type) or (media_type == "unknown/unknown" and looks_like_text(data))
         if is_text:
             return cls(content_type=content_type, head=head, body=decode_text_body(data, content_type))
         return cls(content_type=content_type, head=head, body=base64.b64encode(data).decode("ascii"),

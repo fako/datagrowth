@@ -11,7 +11,7 @@ from datagrowth.exceptions import (DGResourceException, DGExtractionDisabled, DG
                                    DGSessionNotCompleted, DGSessionInputRequired)
 from datagrowth.registry import Tag
 from datagrowth.signatures import Signature
-from datagrowth.utils.data import get_media_type, is_json_mimetype, is_text_mimetype
+from datagrowth.utils.data import get_media_type, is_json_media_type, is_text_media_type
 from datagrowth.resources.protocols import ResourceProtocol, ResourceExtractorProtocol, ResourceStorageProtocol
 from datagrowth.resources.pydantic import Resource
 
@@ -200,10 +200,10 @@ class SessionResource(Resource[MainResourceSignatureType], Generic[MainResourceT
         assert self.signature is not None, "Expected signature to be set before closing snapshot."
         if not self.is_completed():
             return
-        content_type, data = self.main.content
+        media_type, data = self.main.content
         if not data:
             return
-        extension = self._snapshot_extension(content_type, data)
+        extension = self._snapshot_extension(media_type, data)
         storage.write(self.signature, f"main.{extension}", self._serialize_snapshot_content(data, extension))
 
     #####################
@@ -340,17 +340,17 @@ class SessionResource(Resource[MainResourceSignatureType], Generic[MainResourceT
         return Signature
 
     @staticmethod
-    def _snapshot_extension(content_type: str | None, data: Any = None) -> str:
-        if content_type is None:
+    def _snapshot_extension(media_type: str | None, data: Any = None) -> str:
+        if media_type is None:
             return "txt"
-        media_type = get_media_type(content_type)
-        if is_json_mimetype(media_type):
+        media_type = get_media_type(media_type)
+        if is_json_media_type(media_type):
             return "json"
         if media_type == "text/html":
             return "html"
         if media_type == "application/pdf":
             return "pdf"
-        if is_text_mimetype(media_type):
+        if is_text_media_type(media_type):
             return "txt"
         # Result.from_bytes stores unknown bodies as text when they look like text and as bytes otherwise
         if media_type == "unknown/unknown" and not isinstance(data, bytes):

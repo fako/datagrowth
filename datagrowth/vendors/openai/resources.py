@@ -93,13 +93,13 @@ class OpenaiPromptResource(PromptResource):
         # Do not try to render content when something went wrong
         if not self.success or not self.signature:
             return None, None
-        content_type, data = super().content
+        media_type, data = super().content
         assert isinstance(data, dict), f"OpenaiPromptResource has unexpected content of type: {type(data)}"
 
         # Get all generated messages as strings
         choices = data.get("choices", [])
         if not isinstance(choices, list):
-            return content_type, data
+            return media_type, data
         messages = [
             choice["message"]["content"]
             for choice in choices
@@ -115,11 +115,11 @@ class OpenaiPromptResource(PromptResource):
         llm = self._get_llm_definition()
         inputs = self.INPUTS_VALIDATOR.from_llm(llm, *self.signature.args, **self.signature.kwargs)
         if inputs.output:
-            content_type = "application/json"
+            media_type = "application/json"
             messages = [inputs.output.model_validate_json(message) for message in messages]
         else:
-            content_type = "text/plain"
-        return (content_type, messages[0]) if len(messages) == 1 else (content_type, messages)
+            media_type = "text/plain"
+        return (media_type, messages[0]) if len(messages) == 1 else (media_type, messages)
 
     ########################
     # Prompt helpers
