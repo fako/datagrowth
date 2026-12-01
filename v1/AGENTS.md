@@ -3,6 +3,35 @@
 This file describes how agents can use ``datagrowth`` for creating integrations and gather data from external sources.
 
 
+Secrets and API keys
+--------------------
+
+Vendor Resources read their API keys from Datagrowth configuration. Projects don't need their own auth system.
+
+| Vendor | Configuration key | Environment variable |
+|---|---|---|
+| OpenAI | `openai.api_key` | `DATAGROWTH_OPENAI_API_KEY` |
+| Anthropic | `anthropic.api_key` | `DATAGROWTH_ANTHROPIC_API_KEY` |
+
+- Set keys as environment variables. In a Django project a Django setting with the same name works too. Don't put
+  real keys in a committed `datagrowth.yml`.
+- The variables are read when `datagrowth` is first imported, so set them before the process starts.
+- Don't pass keys as Resource inputs, don't override `auth_headers()` to fetch keys from somewhere else, and don't
+  call the vendor SDK or a separate HTTP client next to the Resource. A missing key raises `DGHttpNoAuthentication`
+  when the Resource prepares its request.
+- Keys never end up in storage. `auth_headers()` and `auth_parameters()` go into `HttpAuth` on the signature, which
+  is excluded from serialization and from the signature hash. Recorded Resources and snapshots are safe to commit.
+- Test runs that replay snapshots still need the variable to be set, because the request gets prepared before
+  storage is checked. Any dummy value works, since nothing is sent.
+
+The same pattern applies to integrations for other services:
+- Declare the key with a `null` default under the Resource's namespace in the project's `datagrowth.yml`, for
+  example `my_vendor: {api_key: null}`. Datagrowth ignores unknown keys, so the declaration is what makes
+  `DATAGROWTH_MY_VENDOR_API_KEY` work.
+- Read it with `self.config.api_key` in `auth_headers()` or `auth_parameters()`. Raise `DGHttpNoAuthentication`
+  when it's missing.
+
+
 Working on Resources
 --------------------
 
