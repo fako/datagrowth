@@ -66,8 +66,8 @@ Always write these cases like this:
 ```
 
 
-Working on Resources
---------------------
+Working on 3rd-party Resources
+------------------------------
 
 When developing `Resource` integrations, follow this workflow:
 
@@ -81,7 +81,7 @@ When developing `Resource` integrations, follow this workflow:
 - Prefer assertions that describe the boundary contract over implementation details.
 
 3) Snapshot lock-in (boundary isolation)
-- After behavior is correct, record snapshots with `invoke test.run --snapshots`.
+- After behavior is correct, record snapshots as described under "Recording snapshots" below.
 - In non-snapshot runs, tests should load from snapshots and avoid live calls.
 - Snapshot mode is for updating fixtures, not for changing normal assertion intent.
 
@@ -98,6 +98,50 @@ Exception: the Django test client extractor
 - Resources using the `django_client` extractor talk to the Django test project in-process.
   That dependency is deterministic and needs no network, so there is no boundary to isolate.
 - Test these Resources live: don't record snapshots for them and don't mark their tests with `@pytest.mark.snapshots`.
+
+
+Recording snapshots
+-------------------
+
+Snapshots get recorded per test suite. `invoke test.run` takes no flags.
+
+```
+invoke test.library --snapshots    # library tests in tests/
+invoke test.django --snapshots     # Django tests in tests/django_project/
+```
+
+Add `--test-file <path>` to record a single file.
+
+What snapshot mode does:
+- It sets `DATAGROWTH_STORAGE_SNAPSHOTS=1`, `DATAGROWTH_STORAGE_ALLOW_LOAD=0` and `DATAGROWTH_STORAGE_ALLOW_SAVE=1`.
+  Every extraction goes live, and `close()` saves the result.
+- It only runs tests marked with `@pytest.mark.snapshots`.
+- In normal runs the `datagrowth.yml` of each suite sets `allow_save: false`, so tests load what was recorded and
+  never write.
+
+Where snapshots go is decided by the storage class the Resource uses, never by the test:
+- A Resource never switches to another storage for snapshots. Whatever its `STORAGE` is, that storage saves and
+  loads the snapshot.
+- `FileSystemStorage` writes `<snapshots directory>/<type>/<hash>/data.json`, plus any files that the Resource's
+  `close_snapshot` writes next to it. The snapshots directory is `tests/snapshots/` for the library suite and
+  `tests/django_project/data/snapshots/` for the Django suite.
+- With `DjangoStorage` (work in progress, see `plans/django-storage.md`) the snapshot is the `ResourceStorageModel`
+  row. Rows are kept between runs as Django fixtures.
+- Commit recorded snapshots together with the tests that use them. When re-recording changes a signature hash,
+  delete the snapshot that's no longer used.
+
+Writing a snapshot test:
+- Call `extract()` and `close()` first. Then `pytest.skip(...)` when `resource.storage.config.snapshots` is on, and
+  only then assert. See `tests/vendors/apache/test_pdf_resource.py`.
+- Snapshots are found by signature hash, so inputs must produce the same signature on every machine and every run.
+  Don't put timestamps, random values or machine-specific absolute paths in inputs. The library suite runs from
+  `tests/` and the Django suite from `tests/django_project/`, so relative paths are stable.
+
+
+Working on new Resource types
+-----------------------------
+
+When developing Resource types not specifically bound to live-data, but that expose new concepts. It highly depends on the case how to develop those. Please note that snapshots are not necessarily the way to go. A ``DjangoClient`` extractor might be a realistic option, but of course not when the new Resource type is heavily dependant on a new type of extractor. Decide these things on a case-by-case basis and discuss when in doubt.
 
 
 Database access
