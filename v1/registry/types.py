@@ -226,7 +226,7 @@ class Registry:
         if merged is None:
             merged = create_config(namespace, {})
         config = self.get_configuration(tag, merged)
-        return processor_cls(config=config)  # type: ignore[reportCallIssue]
+        return processor_cls(config=config)
 
     #####################
     # Resources

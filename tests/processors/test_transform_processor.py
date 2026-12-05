@@ -136,8 +136,8 @@ class TestTransformProcessor(TestCase):
 
     def test_backward_compatibility(self):
         self.assertTrue(
-            issubclass(TransformProcessor, ExtractProcessor),
-            "TransformProcessor should be an alias for ExtractProcessor."
+            issubclass(ExtractProcessor, TransformProcessor),
+            "ExtractProcessor should be a deprecated subclass of TransformProcessor."
         )
         self.assertEqual(ExtractProcessor.config._namespace, ["extract_processor"])
         self.assertEqual(TransformProcessor.config._namespace, ["transform_processor"])
@@ -303,7 +303,10 @@ class TestTransformProcessor(TestCase):
             self.assertEqual(len(content), 1)
             self.assertEqual(content["value"], f"value {ix % 3}")
 
-    def test_empty_nodes(self):
+    def test_empty_elements(self):
+        html_prc = TransformProcessor(config={"objective": {"@": "soup.find('table')", "text": "el.text"}})
+        with self.assertRaises(DGNoContent):
+            list(html_prc.text_html(self.soup))
         json_prc = TransformProcessor(config={"objective": {"@": "$.missing", "id": "$.id"}})
         with self.assertRaises(DGNoContent):
             list(json_prc.application_json(self.json_records))
