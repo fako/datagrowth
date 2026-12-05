@@ -34,13 +34,17 @@ and installs the repository itself in editable mode with the Django extra (`-e .
 Working outside the sandbox (humans only)
 -----------------------------------------
 
-When you want to setup the system outside of an agent workspace you can copy the docker-compose.yml from the services directory to the root of the project with:
+When you want to setup the system outside of an agent workspace, run this from the root of the project:
 
 ```
-cp tests/services/docker-compose.yml docker-compose.yml
+invoke install.services
 ```
 
-After setting up the repo like this you can bring up the `postgres` (the default), `mysql` and `mariadb` databases with the standard:
+It copies `tests/services/docker-compose.yml` to the root of the project, unless a `docker-compose.yml` exists there
+already. Then it adds the docker compose service names to `/etc/hosts`, because the tests reach services by those
+names, for example `tika:9998`. That step asks for your sudo password.
+
+After setting up the repo like this you can bring up the `postgres` (the default), `mysql` and `mariadb` databases as well as `tika` with the standard:
 
 ```
 docker compose up --build
