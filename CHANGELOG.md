@@ -24,6 +24,7 @@ This is a minor release that mainly builds upon previous releases to give more f
 * ``DjangoStorage`` will use configured template engines to parse template files. Make sure to set ``autoescape`` to False when parsing HTML or similar syntax.
 * New-style ``Resource`` will now refresh their id when calling extract with new arguments that result in a different ``Signature``.
 * To test the new ``DjangoStorage`` resources its possible to use the ``StorageFixturesMixin`` that loads fixtures for the ``DjangoStorage`` storage class.
+* Fixed broken imports in the ``dump_dataset`` and ``load_dataset`` commands and in ``datagrowth.django.vendors.apache``.
 
 
 v0.22

@@ -2,7 +2,7 @@ import logging
 import os
 import re
 
-from datagrowth.management.base import DatasetCommand
+from datagrowth.django.management.base import DatasetCommand
 from datagrowth.utils import get_dumps_path
 
 

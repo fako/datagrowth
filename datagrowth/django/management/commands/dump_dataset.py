@@ -1,4 +1,4 @@
-from datagrowth.management.base import DatasetCommand
+from datagrowth.django.management.base import DatasetCommand
 
 
 class Command(DatasetCommand):
