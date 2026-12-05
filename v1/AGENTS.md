@@ -241,3 +241,9 @@ class TestDjangoPdfContentResource(StorageFixturesMixin, TestCase):
   the fixture.
 - A test that changes a loaded Resource and wants to save it in a normal run enables saving on that Resource only:
   `resource.storage.config.update({"allow_save": True})`.
+
+
+Making changes
+--------------
+
+It's not a good idea to edit the datagrowth module or anything inside it, because this module is managed from outside your sandbox. So when Datagrowth gets an update your changes will be lost. Ask whether you can edit Datagrowth when the situation seems to require it. When you get permission keep track of the changes inside ``datagrowth/version.py``, where you can create a "changelog" comment of edits that were necessary. Those changes can then be brought upstream. As long as there are local changes mark this inside the ``VERSION`` value by appending a logical release tag.
