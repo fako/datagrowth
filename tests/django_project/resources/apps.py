@@ -24,7 +24,7 @@ class ResourcesConfig(AppConfig):
                 },
                 "tika": {
                     "protocol": "http",
-                    "host": "localhost:9998",
+                    "host": "tika:9998",
                     "path": "/rmeta/text"
                 }
             }

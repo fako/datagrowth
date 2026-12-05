@@ -1,5 +1,5 @@
 {
-    "http-connection:target-ip-address": "45.135.58.129",
+    "http-connection:target-ip-address": "45.135.56.74",
     "http-header:status-code": "200",
     "X-TIKA:Parsed-By-Full-Set": [
         "org.apache.tika.parser.CompositeParser",
@@ -7,23 +7,24 @@
         "org.apache.tika.parser.html.JSoupParser"
     ],
     "X-TIKA:content_handler": "ToTextContentHandler",
-    "resourceName": "apache-tika-8253296962274584132.tmp",
-    "X-TIKA:encodingDetector": "HtmlEncodingDetector",
+    "resourceName": "apache-tika-6035259293085311746.tmp",
+    "X-TIKA:encodingDetector": "UniversalEncodingDetector",
     "http-connection:num-redirects": "0",
-    "http-connection:target-url": "https://just-ask.data-scope.com/accounts/login/",
+    "http-connection:target-url": "https://management.fakoberkers.nl/admin/login/",
     "viewport": "width=device-width, initial-scale=1.0",
     "X-TIKA:Parsed-By": [
         "org.apache.tika.parser.CompositeParser",
         "org.apache.tika.parser.DefaultParser",
         "org.apache.tika.parser.html.JSoupParser"
     ],
-    "dc:title": "Log in | Just Ask",
-    "Content-Encoding": "UTF-8",
-    "X-TIKA:parse_time_millis": "7",
+    "dc:title": "Log in | Django site admin",
+    "Content-Encoding": "ISO-8859-1",
+    "X-TIKA:parse_time_millis": "17",
     "X-TIKA:embedded_depth": "0",
-    "X-TIKA:detectedEncoding": "UTF-8",
-    "Content-Length": "47",
+    "X-TIKA:detectedEncoding": "ISO-8859-1",
+    "robots": "NONE,NOARCHIVE",
+    "Content-Length": "46",
     "http-header:content-type": "text/html; charset=utf-8",
-    "Content-Language": "en",
-    "Content-Type": "text/html; charset=UTF-8"
+    "Content-Language": "en-us",
+    "Content-Type": "text/html; charset=ISO-8859-1"
 }

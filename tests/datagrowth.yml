@@ -3,3 +3,10 @@ storage:
   directories:
     data: "snapshots"
     snapshots: "snapshots"
+
+micro_service:
+  connections:
+    tika:
+      protocol: "http"
+      host: "tika:9998"
+      path: "/rmeta/xml"

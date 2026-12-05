@@ -176,7 +176,7 @@ def test_extract_next_document_input(resource: MockPdfContentResource) -> None:
 
 @pytest.mark.snapshots
 def test_extract_url_input(resource: MockPdfContentResource) -> None:
-    test_url = "https://just-ask.data-scope.com/accounts/login/"
+    test_url = "https://management.fakoberkers.nl/admin/login/"
     extracted = resource.extract(mode="semantic", url=test_url, path="/rmeta/text")
     extracted.close()
 

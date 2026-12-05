@@ -48,7 +48,7 @@
         "org.apache.tika.parser.CompositeParser",
         "org.apache.tika.parser.pdf.PDFParser"
     ],
-    "X-TIKA:parse_time_millis": "12",
+    "X-TIKA:parse_time_millis": "20",
     "X-TIKA:embedded_depth": "0",
     "access_permission:can_modify": "true",
     "pdf:docinfo:producer": "LibreOffice 24.2",

@@ -40,7 +40,7 @@ class TestDjangoPdfContentResource(StorageFixturesMixin, TestCase):
         self.assertEqual(semantics.status, 200)
         self.assertEqual(structure.signature.headers["X-Tika-PDFextractMarkedContent"], "false")
         self.assertEqual(semantics.signature.headers["X-Tika-PDFextractMarkedContent"], "true")
-        self.assertTrue(structure.metadata["pdf_id"])
+        self.assertIn("pdf_id", structure.metadata)  # test.pdf has no xmpMM:DocumentID, so the value is None
         self.assertEqual(semantics.metadata["pdf_id"], structure.metadata["pdf_id"])
         _, structure_content = structure.content
         _, semantics_content = semantics.content

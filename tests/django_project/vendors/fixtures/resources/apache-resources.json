@@ -3,7 +3,7 @@
     "model": "vendors.legacytikapdfresource",
     "pk": 1,
     "fields": {
-        "uri": "localhost:9998/rmeta/text",
+        "uri": "tika:9998/rmeta/text",
         "status": 200,
         "config": "{\"_namespace\": [\"tika_resource\", \"micro_service\", \"http_resource\"], \"_private\": [\"_private\", \"_defaults\", \"_namespace\"]}",
         "created_at": "2025-11-11T09:34:53.790Z",
@@ -13,10 +13,10 @@
         "retainer_id": null,
         "data_hash": "8ec56f215ff2f6058f38b27c6d266514f31b1fae",
         "request": {
-            "url": "http://localhost:9998/rmeta/text",
+            "url": "http://tika:9998/rmeta/text",
             "args": [
                 "http",
-                "localhost:9998",
+                "tika:9998",
                 "/rmeta/text"
             ],
             "data": {
@@ -51,7 +51,7 @@
     "model": "vendors.legacytikapdfresource",
     "pk": 2,
     "fields": {
-        "uri": "localhost:9998/rmeta/text?mode=semantic",
+        "uri": "tika:9998/rmeta/text?mode=semantic",
         "status": 200,
         "config": "{\"_namespace\": [\"tika_resource\", \"micro_service\", \"http_resource\"], \"_private\": [\"_private\", \"_defaults\", \"_namespace\"]}",
         "created_at": "2025-11-11T09:34:53.846Z",
@@ -61,10 +61,10 @@
         "retainer_id": null,
         "data_hash": "8ec56f215ff2f6058f38b27c6d266514f31b1fae",
         "request": {
-            "url": "http://localhost:9998/rmeta/text?mode=semantic",
+            "url": "http://tika:9998/rmeta/text?mode=semantic",
             "args": [
                 "http",
-                "localhost:9998",
+                "tika:9998",
                 "/rmeta/text",
                 "semantic"
             ],
