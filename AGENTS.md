@@ -148,3 +148,9 @@ Database access
 ---------------
 
 Relevant info for database access inside the workspace can be found in `/workspaces/secrets/datagrowth/.pgpass`.
+
+
+Making commits
+--------------
+
+Do not add "Co-Authored-By" to commit messages when asked to make commits. Do not make commits on your own without permission.
