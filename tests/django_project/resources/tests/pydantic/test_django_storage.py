@@ -460,15 +460,15 @@ def test_storage_rejects_invalid_filenames(resource: DjangoStorageResourceMock, 
 def stored_resources(mocked_session: Mock, tmp_path: Path,
                      media_root: Path) -> Iterator[list[DjangoStorageResourceMock]]:
     mocked_session.send.return_value = make_response(200, "{\"ok\": true}")
+    resource = make_resource(mocked_session)
+    storage = configure_storage(resource, root=tmp_path)
     stored = []
-    for page in ["1", "2"]:
-        resource = make_resource(mocked_session)
-        storage = configure_storage(resource, root=tmp_path)
+    for page in ["1", "2"]:  # one instance gets a new id for each signature
         extracted = resource.extract("get", "books", slug="python", page=page)
         extracted.close()
         assert extracted.signature is not None
         storage.write(extracted.signature, "payload.txt", f"page {page}")
-        stored.append(extracted)
+        stored.append(extracted.model_copy())
     yield stored
 
 

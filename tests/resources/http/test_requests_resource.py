@@ -253,6 +253,22 @@ def test_resource_extract_get_uses_requests_extractor(resource: HttpResourceMock
     assert prepared_request.url == "https://example.com/books/python?source=tests&page=1"
 
 
+def test_resource_extract_new_signature_gets_new_id(resource: HttpResourceMock, mocked_session: Mock) -> None:
+    mocked_session.send.return_value = make_response(200, "{\"ok\": true}")
+
+    first = resource.extract("get", "books", slug="python", page="1")
+    assert first.signature is not None
+    first_id, first_hash = first.id, first.signature.hash
+
+    same = first.extract("get", "books", slug="python", page="1")
+    assert same.id == first_id
+
+    second = first.extract("get", "books", slug="python", page="2")
+    assert second.signature is not None
+    assert second.signature.hash != first_hash
+    assert second.id != first_id
+
+
 def test_resource_extract_applies_auth_to_request_not_signature_dump(mocked_session: Mock) -> None:
     mocked_session.send.return_value = make_response(200, "{\"ok\": true}")
     resource = HttpResourceAuthMock()

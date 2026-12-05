@@ -22,6 +22,7 @@ This is a minor release that mainly builds upon previous releases to give more f
 * ``DjangoStorage`` will will use database rows to save/load resources.
 * ``DjangoStorage`` will will use ``default_storage`` to read/write files. Temporary files are written to disk like ``FileSystemStorage``.
 * ``DjangoStorage`` will use configured template engines to parse template files. Make sure to set ``autoescape`` to False when parsing HTML or similar syntax.
+* New-style ``Resource`` will now refresh their id when calling extract with new arguments that result in a different ``Signature``.
 
 
 v0.22

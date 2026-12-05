@@ -140,6 +140,9 @@ class Resource(BaseModel, Generic[ResourceSignatureType]):
                         return cast(Self, subclass_resource)
 
         # Save extraction progress on the Resource
+        # A Resource identifies one signature: switching to another signature makes it a new Resource
+        if self.signature is not None and self.signature.hash != signature.hash:
+            self.id = uuid4()
         self.signature = signature
 
         # Validate that extraction is actually allowed/possible
