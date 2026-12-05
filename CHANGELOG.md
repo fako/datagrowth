@@ -18,6 +18,10 @@ This is a minor release that mainly builds upon previous releases to give more f
 * Anthropic is now a vendor and its module contains definitions for the 5.5 family.
 * There are new utils under ``utils.encoding`` that help with figuring out encodings of responses and other data: ``get_content_type_charset``, ``decode_text_body`` and ``looks_like_text``.
 * A ``HttpResource`` will now correctly parse ndjson content, but not efficiently.
+* You can now set ``Tag(category="storage", value="django")`` on the ``STORAGE`` attribute on a ``Resource`` to start using``DjangoStorage``.
+* ``DjangoStorage`` will will use database rows to save/load resources.
+* ``DjangoStorage`` will will use ``default_storage`` to read/write files. Temporary files are written to disk like ``FileSystemStorage``.
+* ``DjangoStorage`` will use configured template engines to parse template files. Make sure to set ``autoescape`` to False when parsing HTML or similar syntax.
 
 
 v0.22

@@ -42,3 +42,12 @@ This version introduces AnthropicPromptResource with the following notes.
 
 * The bundle now includes processors: ``Processor``, ``ProcessorFactory`` and ``TransformProcessor`` from ``datagrowth.processors``. Code that uses ``TransformProcessor`` runs against both the bundle and the library.
 * The bundle doesn't register any processors. Use processor classes directly. Names like ``"TransformProcessor.transform_resource"`` given to ``ProcessorFactory`` or ``Processor.create_processor`` only resolve after the processor got registered.
+[text](CHANGELOG.md)
+
+1.2.0 (datagrowth 0.23.2)
+-------------------------
+
+* The bundle now includes ``DjangoStorage`` set the ``STORAGE`` attribute on a ``Resource`` to ``Tag(category="storage", value="django")`` to start using it.
+* ``DjangoStorage`` will will use database rows to save/load resources.
+* ``DjangoStorage`` will will use ``default_storage`` to read/write files. Temporary files are written to disk like ``FileSystemStorage``.
+* ``DjangoStorage`` will use configured template engines to parse template files. Make sure to set ``autoescape`` to False when parsing HTML or similar syntax.
