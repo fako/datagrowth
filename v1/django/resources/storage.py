@@ -112,7 +112,7 @@ class DjangoStorage:
             "id": row.id,
             "type": row.type,
             "config": row.config,
-            "signature": row.signature,
+            "signature": {**row.signature, "hash": row.hash},
             "result": row.result,
             "status": row.status,
             "metadata": row.metadata,

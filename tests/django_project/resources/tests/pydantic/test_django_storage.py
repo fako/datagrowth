@@ -9,6 +9,7 @@ import pytest
 import requests
 from django.apps import apps
 from django.core.exceptions import ImproperlyConfigured
+from django.db import connection
 from django.test.utils import isolate_apps
 from requests.models import Response
 from requests.structures import CaseInsensitiveDict
@@ -199,7 +200,14 @@ def test_extract_close_saves_resource_as_row(resource: DjangoStorageResourceMock
     assert row.type == Tag(category="resource", value="djangostorageresourcemock")
     assert row.hash == str(extracted.signature.hash)
     assert row.config == {"user_agent": "DataGrowth (storage test)"}
-    assert row.signature == extracted.model_dump(mode="json")["signature"]
+    expected_signature = extracted.model_dump(mode="json")["signature"]
+    # MySQL stores numbers in JSON that don't fit in 64 bits as floats, so the stored hash is rounded.
+    # That rounding can differ from Python's float() in the last digit, so the hash only gets compared approximately.
+    # The exact hash is in the hash column (see test_load_takes_hash_from_its_column).
+    if connection.vendor == "mysql":
+        assert row.signature["hash"] == pytest.approx(float(expected_signature["hash"]), rel=1e-12)
+        expected_signature["hash"] = row.signature["hash"]
+    assert row.signature == expected_signature
     assert "super-secret-token" not in str(row.signature)
     assert row.result == extracted.model_dump(mode="json")["result"]
     assert row.status == 200
@@ -239,6 +247,29 @@ def test_extract_uses_database_before_extractor(resource: DjangoStorageResourceM
     assert isinstance(cached.config, ConfigurationType)
     assert cached.config._namespace == ["resource_http_mock", "http_resource", "resource"]
     assert cached.config.user_agent == "DataGrowth (storage test)"
+
+
+@pytest.mark.django_db
+def test_load_takes_hash_from_its_column(resource: DjangoStorageResourceMock, mocked_session: Mock,
+                                         tmp_path: Path) -> None:
+    """
+    MySQL stores numbers in JSON that don't fit in 64 bits as floats, so it returns the signature hash rounded.
+    This test saves a Resource, replaces the hash inside the stored signature with the float that MySQL would return,
+    and asserts that loading still gives the exact hash, which DjangoStorage takes from the hash column of the row.
+    """
+    mocked_session.send.return_value = make_response(200, "{\"ok\": true}")
+    storage = configure_storage(resource, root=tmp_path)
+    extracted = resource.extract("get", "books", slug="python", page="1")
+    extracted.close()
+    assert extracted.signature is not None
+    row = ResourceStorage.objects.get()
+    row.signature = {**row.signature, "hash": float(extracted.signature.hash)}
+    row.save()
+
+    loaded = storage.load(extracted.signature, load_as=DjangoStorageResourceMock)
+
+    assert loaded is not None and loaded.signature is not None
+    assert loaded.signature.hash == extracted.signature.hash
 
 
 @pytest.mark.django_db
