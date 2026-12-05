@@ -145,7 +145,7 @@ Django and Datagrowth
 ### Installation
 
 - `datagrowth.django` needs `Django>=5.2`. The bundle's `requirements.txt` doesn't include Django: add it to the
-  project's own requirements. Without Django, importing `datagrowth.django` fails with `No module named 'django'`.
+  project's own requirements. Without it, importing `datagrowth.django` raises an `ImportError` that says so.
 - Add `"datagrowth.django.apps.DatagrowthConfig"` to `INSTALLED_APPS`. At startup it registers `DjangoStorage` with
   the project's storage models, and the processors.
 

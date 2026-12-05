@@ -277,8 +277,8 @@ includes:
 - Migrations record `datagrowth.django.registry.fields.TagField`. That path is the same in the library and the
   bundle, so projects can switch between them without editing migrations.
 - Glue `__init__.py` files are maintained by hand in `v1/` (includes skip `__init__.py`): `django/`,
-  `django/configuration/`, `django/registry/` and `django/resources/`. They're plain packages, without lazy exports or import guards. Without
-  Django installed, importing `datagrowth.django` fails with Python's own `No module named 'django'`.
+  `django/configuration/`, `django/registry/` and `django/resources/`. They're plain packages without lazy exports. `django/__init__.py` raises an `ImportError` that explains
+  how to install Django when it's missing or older than 5.2.
 - `v1/configuration/__init__.py` keeps its legacy `try: from datagrowth.django.fields import ConfigurationField`.
   Once `v1/django/` exists, that may load Django whenever a project has it installed, which is fine.
 
