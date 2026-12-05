@@ -103,6 +103,7 @@ Where snapshots end up:
   snapshots.
 - `FileSystemStorage` writes `<snapshots directory>/<type>/<hash>/data.json`. A Resource can override
   `close_snapshot(storage)` to write extra, human-readable files next to it through `storage.write(...)`.
+- With `DjangoStorage` the snapshot is a database row, kept as a Django fixture. See "Django and Datagrowth".
 - Snapshots are found by signature hash. Inputs must produce the same signature on every machine and every run, so
   don't put timestamps, random values or machine-specific absolute paths in them.
 - Commit recorded snapshots together with the tests that use them. When re-recording changes a hash, delete the
@@ -133,6 +134,110 @@ documents = list(processor.transform_resource(resource))
   `DGNoContent`. Support other media types by subclassing and adding a method like `application_pdf`.
 - Defaults are in the `transform_processor` namespace. With `extract_from_object_values: true`, an `"@"` that
   returns a dict gets its values transformed.
-- Use processor classes directly. The bundle registers no processors, so names like
-  `"TransformProcessor.transform_resource"` given to `ProcessorFactory` or `Processor.create_processor` don't
-  resolve.
+- Use processor classes directly. Names like `"TransformProcessor.transform_resource"` given to
+  `ProcessorFactory` or `Processor.create_processor` only resolve in Django projects that installed
+  `DatagrowthConfig`, which registers the processors at startup.
+
+
+Django and Datagrowth
+---------------------
+
+### Installation
+
+- `datagrowth.django` needs `Django>=5.2`. The bundle's `requirements.txt` doesn't include Django: add it to the
+  project's own requirements. Without Django, importing `datagrowth.django` fails with `No module named 'django'`.
+- Add `"datagrowth.django.apps.DatagrowthConfig"` to `INSTALLED_APPS`. At startup it registers `DjangoStorage` with
+  the project's storage models, and the processors.
+
+### DjangoStorage
+
+`DjangoStorage` stores Resources as database rows instead of `data.json` files. A Resource opts in through its
+`STORAGE`, and the project decides which table stores which Resource types:
+
+```python
+from typing import ClassVar
+
+from datagrowth.registry import Tag
+from datagrowth.django.resources.models import ResourceStorageModel
+from datagrowth.vendors.apache import PdfContentResource
+
+
+class DjangoPdfContentResource(PdfContentResource):
+    STORAGE: ClassVar[Tag | None] = Tag(category="storage", value="django")
+
+
+class ApacheResourceStorage(ResourceStorageModel):
+    DGRESOURCES: list[Tag] | None = [
+        Tag(category="resource", value="djangopdfcontentresource"),  # the lowercased class name
+    ]
+```
+
+- Run `makemigrations` and `migrate` for the app with the storage model.
+- Saving or loading a Resource type that no storage model lists raises `ImproperlyConfigured`. A type that two
+  storage models list raises it at startup.
+- There's one row per signature. Closing a Resource again updates its row. `allow_save`, `allow_load`, `snapshots`
+  and the other settings of the `storage` section apply as they do for `FileSystemStorage`.
+- Files from `storage.write(...)` go to Django's default file storage (`MEDIA_ROOT` by default), under
+  `[directories.project/]<app label>/<type>/<hash>/`. `directories.project` has to be a relative path. Tmp files
+  stay on local disk in `directories.tmp`.
+- Deleting rows deletes their files once the transaction commits, `QuerySet.delete()` included. Raw SQL and
+  `TRUNCATE` don't. Datagrowth never deletes rows itself: purging (`purge_at`) is up to the project.
+
+Templates, such as prompts, render through the engines in `TEMPLATES`. Both Django engines escape HTML by default,
+which turns `'` into `&#x27;` and `&` into `&amp;` in a prompt. Add an engine without autoescaping and select it with
+`storage.template_engine` in `datagrowth.yml`:
+
+```python
+TEMPLATES = [
+    # ... the project's own engines
+    {
+        "NAME": "prompts",
+        "BACKEND": "django.template.backends.jinja2.Jinja2",
+        "DIRS": [BASE_DIR / "prompts"],
+        "OPTIONS": {"autoescape": False},
+    },
+]
+```
+
+```yaml
+storage:
+  template_engine: prompts
+```
+
+### Testing with DjangoStorage
+
+The snapshot of a `DjangoStorage` Resource is its row. The test database starts empty, so `StorageFixturesMixin`
+keeps rows as Django fixtures:
+
+```python
+from pathlib import Path
+
+import pytest
+from django.test import TestCase
+
+from datagrowth.django.resources.testing import StorageFixturesMixin
+
+
+class TestDjangoPdfContentResource(StorageFixturesMixin, TestCase):
+
+    storage_fixtures = {"resources/apache-storage.json": ApacheResourceStorage}
+
+    @pytest.mark.snapshots
+    def test_extract(self) -> None:
+        resource = DjangoPdfContentResource().extract(mode="structure", file=Path("data/test.pdf"))
+        resource.close()
+        if resource.storage is not None and resource.storage.config.snapshots:
+            pytest.skip("Snapshots mode enabled: assertions disabled for snapshot recording.")
+        self.assertEqual(resource.status, 200)
+```
+
+- Fixture files live in the `fixtures` directory of the storage model's app, here
+  `<app>/fixtures/resources/apache-storage.json`. Commit them with the tests.
+- Normal runs load the fixtures before the tests, so `extract()` loads from the database. A missing fixture raises
+  `FileNotFoundError`.
+- Recording uses the environment variables and `-m snapshots` from "Snapshots". Nothing gets loaded, and after each
+  test the rows of every listed model get merged into the fixture file. Several tests can record into one file.
+- Files that `close_snapshot` writes go to the default file storage like any other `storage.write(...)`, not into
+  the fixture.
+- A test that changes a loaded Resource and wants to save it in a normal run enables saving on that Resource only:
+  `resource.storage.config.update({"allow_save": True})`.

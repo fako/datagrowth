@@ -2,7 +2,7 @@ Development installation
 ========================
 
 This describes how to set up a development environment to work on Datagrowth itself and run its test suites.
-If you only want to *use* Datagrowth in your project, `pip install datagrowth` is all you need (see [README.md](README.md)).
+If you only want to *use* Datagrowth in your project, `pip install "datagrowth[django]"` is all you need (see [README.md](README.md)).
 
 
 Requirements
@@ -28,7 +28,7 @@ pip install -r requirements.txt
 ```
 
 `requirements.txt` installs the Django, development and documentation requirements,
-and installs the repository itself in editable mode (`-e .`).
+and installs the repository itself in editable mode with the Django extra (`-e .[django]`).
 
 
 Working outside the sandbox (humans only)

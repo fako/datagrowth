@@ -36,6 +36,9 @@ dependencies = [
     "invoke",
 ]
 
+[project.optional-dependencies]
+django = ["Django>=5.2"]
+
 [project.urls]
 "Homepage" = "https://github.com/fako/datagrowth"
 "Bug Tracker" = "https://github.com/fako/datagrowth/issues"

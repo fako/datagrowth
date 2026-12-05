@@ -25,7 +25,7 @@ Installation
 You can install Datagrowth by running
 
 ```bash
-pip install datagrowth
+pip install "datagrowth[django]"
 ```
 
 And then add ``datagrowth.django.apps.DatagrowthConfig`` to ``INSTALLED_APPS``.

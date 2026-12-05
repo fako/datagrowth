@@ -2,4 +2,4 @@
 -r requirements/development.txt
 
 # Add the current project as a package
--e .
+-e .[django]

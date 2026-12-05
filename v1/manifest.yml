@@ -20,6 +20,11 @@ includes:
   - "vendors/apache/tika/*"
   - "vendors/openai/*"
   - "vendors/anthropic/*"
+  - "django/apps.py"
+  - "django/fields.py"
+  - "django/configuration/field.py"
+  - "django/registry/fields.py"
+  - "django/resources/*"
 
 renames:
   resources/http/pydantic.py: resources/http/base.py

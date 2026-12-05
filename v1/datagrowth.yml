@@ -48,6 +48,7 @@ storage:
   allow_save: true
   allow_load: true
   snapshots: false
+  template_engine: null
   directories:
     tmp: ["/", "tmp"]
     project: null

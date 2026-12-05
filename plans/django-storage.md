@@ -264,19 +264,20 @@ work unchanged in both trees.
 ```yaml
 includes:
   - "django/apps.py"
+  - "django/fields.py"
+  - "django/configuration/field.py"
   - "django/registry/fields.py"
   - "django/resources/*"
 ```
 
-- `models.py` imports `TagField` from `datagrowth.django.fields`, which re-exports `TagField` and
-  `ConfigurationField`. Either import `TagField` from `datagrowth.django.registry.fields` in `models.py`, or also
-  bundle `django/fields.py` and `django/configuration/field.py`. The first option is smaller.
+- `datagrowth.django.fields` gets bundled with `TagField` and `ConfigurationField`, and stays the place to import
+  fields from.
 - `django/resources/*` also brings `extractors.py` (the Django test-client extractor), `http.py`
   (`DjangoHttpResource`) and `testing.py`.
 - Migrations record `datagrowth.django.registry.fields.TagField`. That path is the same in the library and the
   bundle, so projects can switch between them without editing migrations.
 - Glue `__init__.py` files are maintained by hand in `v1/` (includes skip `__init__.py`): `django/`,
-  `django/registry/` and `django/resources/`. They're plain packages, without lazy exports or import guards. Without
+  `django/configuration/`, `django/registry/` and `django/resources/`. They're plain packages, without lazy exports or import guards. Without
   Django installed, importing `datagrowth.django` fails with Python's own `No module named 'django'`.
 - `v1/configuration/__init__.py` keeps its legacy `try: from datagrowth.django.fields import ConfigurationField`.
   Once `v1/django/` exists, that may load Django whenever a project has it installed, which is fine.
