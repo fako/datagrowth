@@ -107,3 +107,32 @@ Where snapshots end up:
   don't put timestamps, random values or machine-specific absolute paths in them.
 - Commit recorded snapshots together with the tests that use them. When re-recording changes a hash, delete the
   snapshot that's no longer used.
+
+
+Processors
+----------
+
+`TransformProcessor` turns the content of a Resource into a list of dicts, as described by an objective.
+
+```python
+from datagrowth.processors import TransformProcessor
+
+processor = TransformProcessor({
+    "objective": {"@": "$.records", "#source": "$.source", "id": "$.id", "title": "$.title"}
+})
+documents = list(processor.transform_resource(resource))
+```
+
+- `"@"` selects the elements to transform. Keys starting with `#` get read from the whole input and are added to
+  every result without the `#`. All other keys get read from each element.
+- For JSON, values are paths as understood by `datagrowth.utils.data.reach` (`$.records.0.id`), or a callable that
+  takes the element. For HTML and XML, use a callable that takes `(soup, el)` (BeautifulSoup objects). String values
+  for HTML and XML get evaluated with `eval`: don't write new ones.
+- `transform(media_type, data)` and `transform_resource(resource)` return generators. A media type without a
+  matching method (`text/html` → `text_html`) raises `TypeError`, and an `"@"` that finds nothing raises
+  `DGNoContent`. Support other media types by subclassing and adding a method like `application_pdf`.
+- Defaults are in the `transform_processor` namespace. With `extract_from_object_values: true`, an `"@"` that
+  returns a dict gets its values transformed.
+- Use processor classes directly. The bundle registers no processors, so names like
+  `"TransformProcessor.transform_resource"` given to `ProcessorFactory` or `Processor.create_processor` don't
+  resolve.

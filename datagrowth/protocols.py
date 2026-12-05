@@ -7,7 +7,10 @@ from datagrowth.configuration import ConfigurationProperty, ConfigurationType
 
 class ProcessorProtocol(Protocol):
 
-    config: ConfigurationProperty | ConfigurationType
+    config: ConfigurationProperty
+
+    def __init__(self, config: ConfigurationType | dict[str, Any]) -> None:
+        ...
 
     @staticmethod
     def get_processor_components(processor_definition: str) -> tuple[str, str]:

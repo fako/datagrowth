@@ -1,5 +1,5 @@
 from datagrowth.registry import Tag
-from datagrowth.django.resources import ResourceStorageModel
+from datagrowth.django.resources.models import ResourceStorageModel
 
 
 class ApacheResourceStorage(ResourceStorageModel):

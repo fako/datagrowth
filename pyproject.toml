@@ -70,7 +70,9 @@ exclude = [
     # Temporary excludes for sanity
     "tests/django_project",
     "datagrowth/datatypes",
-    "datagrowth/processors",
+    "datagrowth/processors/growth.py",
+    "datagrowth/processors/input/seeding.py",
+    "datagrowth/processors/resources",
     "datagrowth/management",
     "datagrowth/apps.py",
     "datagrowth/django",

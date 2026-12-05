@@ -37,16 +37,22 @@ def __getattr__(name: str) -> Any:
         from datagrowth.processors.growth import GrowthProcessor as _GrowthProcessor
         return _GrowthProcessor
 
-    if name in {"ExtractProcessor", "TransformProcessor", "HttpSeedingProcessor", "SeedingProcessorFactory"}:
+    if name in {"ExtractProcessor", "TransformProcessor"}:
         from datagrowth.processors.input import (
             ExtractProcessor as _ExtractProcessor,
-            HttpSeedingProcessor as _HttpSeedingProcessor,
-            SeedingProcessorFactory as _SeedingProcessorFactory,
             TransformProcessor as _TransformProcessor,
         )
         return {
             "ExtractProcessor": _ExtractProcessor,
             "TransformProcessor": _TransformProcessor,
+        }[name]
+
+    if name in {"HttpSeedingProcessor", "SeedingProcessorFactory"}:
+        from datagrowth.processors.input.seeding import (
+            HttpSeedingProcessor as _HttpSeedingProcessor,
+            SeedingProcessorFactory as _SeedingProcessorFactory,
+        )
+        return {
             "HttpSeedingProcessor": _HttpSeedingProcessor,
             "SeedingProcessorFactory": _SeedingProcessorFactory,
         }[name]

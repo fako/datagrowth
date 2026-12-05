@@ -35,3 +35,10 @@ This version introduces AnthropicPromptResource with the following notes.
 * The ``Resource.result`` now has a ``get_body`` method which tries to get the body content based on specified encodings and sniffing. This helps with storing direct downloads of for instance PDF's. Note that ``URLResource`` is the most direct and best way to do direct downloads.
 * Internally the ``Resource.content`` now returns ``(media_type, data,)`` tuple where before this was erronously named ``(content_type, data,)``. This should not break any code that uses ``Resource.content``, but we're logging the change here for clarity on ``Resource`` usage.
 * The ``HttpResource.content`` will now correctly parse ndjson, but not efficiently.
+
+
+1.1.1 (datagrowth 0.23.1)
+-------------------------
+
+* The bundle now includes processors: ``Processor``, ``ProcessorFactory`` and ``TransformProcessor`` from ``datagrowth.processors``. Code that uses ``TransformProcessor`` runs against both the bundle and the library.
+* The bundle doesn't register any processors. Use processor classes directly. Names like ``"TransformProcessor.transform_resource"`` given to ``ProcessorFactory`` or ``Processor.create_processor`` only resolve after the processor got registered.

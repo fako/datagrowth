@@ -1,6 +1,9 @@
 {
   "include": [
     "datagrowth/configuration",
+    "datagrowth/processors/base.py",
+    "datagrowth/processors/input/transform.py",
+    "datagrowth/protocols.py",
     "datagrowth/registry",
     "datagrowth/resources",
     "datagrowth/utils",

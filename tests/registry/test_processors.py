@@ -13,9 +13,9 @@ class MockProcessor:
     Due to legacy reasons a Processor.config needs an empty dict to indicate there is no config.
     A value of None is not allowed.
     """
-    config = ConfigurationProperty(namespace="mock")
+    config: ConfigurationProperty = ConfigurationProperty(namespace="mock")
 
-    def __init__(self, config: ConfigurationType) -> None:
+    def __init__(self, config: ConfigurationType | dict[str, Any]) -> None:
         self.config = config
 
     @staticmethod

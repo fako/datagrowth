@@ -1,23 +1,25 @@
-from bs4 import BeautifulSoup
+from unittest import TestCase
 from unittest.mock import Mock
 from types import GeneratorType
 from collections import namedtuple
 
-from django.test import TestCase
+from bs4 import BeautifulSoup
 
-from datagrowth.processors import TransformProcessor, ExtractProcessor
-from project.mocks.data import (MOCK_HTML, MOCK_XML, MOCK_SCRAPE_DATA, MOCK_DATA_WITH_RECORDS, MOCK_JSON_DATA,
-                                MOCK_DATA_WITH_KEYS)
+from datagrowth.exceptions import DGNoContent
+from datagrowth.processors.input.extraction import ExtractProcessor
+from datagrowth.processors.input.transform import TransformProcessor
+from processors.mocks import (MOCK_HTML, MOCK_XML, MOCK_SCRAPE_DATA, MOCK_DATA_WITH_RECORDS, MOCK_JSON_DATA,
+                              MOCK_DATA_WITH_KEYS)
 
 
 class TransformTextImplementation:
 
     @classmethod
-    def get_html_elements(self, soup):
+    def get_html_elements(cls, soup):
         return soup.find_all('a')
 
     @classmethod
-    def get_xml_elements(self, soup):
+    def get_xml_elements(cls, soup):
         return soup.find_all('result')
 
     @classmethod
@@ -88,7 +90,7 @@ class TestTransformProcessor(TestCase):
             at = "$.records" if not callables else TransformJSONImplementation.get_nodes
         elif from_dict:
             at = "$.records.0" if not callables else TransformJSONImplementation.get_dict
-        elif object_values:
+        else:
             at = "$.keys" if not callables else TransformJSONImplementation.get_keys_nodes
         unicode = "$.unicode.0" if not callables else TransformJSONImplementation.get_json_unicode
         id = "$.id" if not callables else TransformJSONImplementation.get_json_id
@@ -102,7 +104,7 @@ class TestTransformProcessor(TestCase):
         return TransformProcessor(config={"objective": objective, "extract_from_object_values": object_values})
 
     def setUp(self):
-        super(TestCase, self).setUp()
+        super().setUp()
 
         self.content_types = ["text/html", "text/xml", "application/xml", "application/json",
                               "application/vnd.api+json", "application/quantum"]
@@ -300,3 +302,14 @@ class TestTransformProcessor(TestCase):
             self.assertIsInstance(content, dict)
             self.assertEqual(len(content), 1)
             self.assertEqual(content["value"], f"value {ix % 3}")
+
+    def test_empty_nodes(self):
+        json_prc = TransformProcessor(config={"objective": {"@": "$.missing", "id": "$.id"}})
+        with self.assertRaises(DGNoContent):
+            list(json_prc.application_json(self.json_records))
+
+    def test_context_only(self):
+        html_prc = TransformProcessor(config={"objective": {"#page": "soup.find('title').text"}})
+        self.assertEqual(list(html_prc.text_html(self.soup)), [{"page": "Test"}])
+        json_prc = TransformProcessor(config={"objective": {"#goal": "$.dict.dict.test"}})
+        self.assertEqual(list(json_prc.application_json(self.json_records)), [{"goal": "test"}])
