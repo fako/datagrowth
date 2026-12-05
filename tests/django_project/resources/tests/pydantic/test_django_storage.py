@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 import requests
+from django.apps import apps
 from django.core.exceptions import ImproperlyConfigured
 from django.test.utils import isolate_apps
 from requests.models import Response
@@ -64,11 +65,6 @@ def make_response(status_code: int, body: bytes | str, headers: dict[str, str] |
     response.headers = CaseInsensitiveDict(headers or {"content-type": "application/json"})
     response._content = body.encode("utf-8") if isinstance(body, str) else body  # noqa: SLF001
     return response
-
-
-@pytest.fixture(autouse=True)
-def storage_models() -> dict[Tag, type[ResourceStorageModel]]:
-    return register_storage_models()
 
 
 @pytest.fixture
@@ -141,14 +137,26 @@ def get_directory(media_root: Path, resource: DjangoStorageResourceMock) -> Path
 # ==============================
 
 
-def test_register_storage_models(storage_models: dict[Tag, type[ResourceStorageModel]]) -> None:
-    assert storage_models == {
+def test_register_storage_models() -> None:
+    assert register_storage_models() == {
         Tag(category="resource", value="djangostorageresourcemock"): ResourceStorage,
         Tag(category="resource", value="djangopdfcontentresource"): ApacheResourceStorage,
     }
     storage = DATAGROWTH_REGISTRY.get_storage("storage:django")
     assert isinstance(storage, DjangoStorage)
     assert storage.get_model(Tag(category="resource", value="djangopdfcontentresource")) is ApacheResourceStorage
+
+
+def test_datagrowth_config_registers_django_storage() -> None:
+    DATAGROWTH_REGISTRY.unregister_storage(DjangoStorage.tag)
+    try:
+        assert DjangoStorage.tag not in DATAGROWTH_REGISTRY.classes
+        apps.get_app_config("datagrowth").load_storages()
+        storage = DATAGROWTH_REGISTRY.get_storage("storage:django")
+        assert isinstance(storage, DjangoStorage)
+        assert storage.get_model(Tag(category="resource", value="djangostorageresourcemock")) is ResourceStorage
+    finally:
+        register_storage_models()
 
 
 def test_get_storage_models_rejects_duplicate_tags() -> None:

@@ -21,6 +21,7 @@ class DatagrowthConfig(AppConfig):
     def ready(self) -> None:
         self.load_processors()
         self.load_resources()
+        self.load_storages()
 
     def load_processors(self) -> None:
 
@@ -66,6 +67,10 @@ class DatagrowthConfig(AppConfig):
                 tag = f"resource:{model._meta.app_label}.{model._meta.model_name}"
                 resource_class = cast(type[ResourceProtocol], model)
                 DATAGROWTH_REGISTRY.register_resource(tag, resource_class)
+
+    def load_storages(self) -> None:
+        from datagrowth.django.resources.storage import register_storage_models
+        register_storage_models()
 
     def get_processor_class(self, name: str) -> type | None:
         try:

@@ -10,7 +10,7 @@ None at the moment. Decisions so far:
 - Nothing registers processors in the bundle for now. Registration happens through a `processors.py` in a Django app
   (`DatagrowthConfig.load_processors`). Registering on import is not a pattern to copy.
 - `ResourceStorageModel.config` is a plain `JSONField`. Loading builds a `ConfigurationType`.
-- The shipped `DatagrowthResourcesConfig` registers `DjangoStorage` in the bundle, and later in the library too.
+- `DatagrowthConfig` registers `DjangoStorage` in the library and in the bundle. There's no separate app for it.
 - `created_at` and `modified_at` are on the model for the admin.
 - Purging is up to the project. Datagrowth never purges anything, but deleting a storage row also deletes its files.
 
@@ -246,11 +246,10 @@ def register_storage_models() -> dict[Tag, type[ResourceStorageModel]]:
   delete receivers (§4). Registering again overwrites the previous registration, so the function is idempotent.
 - Keep the mapping builder a pure function of a list of models (`get_storage_models(models)`) so duplicates can be
   tested without extra database tables.
-- **`DatagrowthResourcesConfig`** in `datagrowth/django/resources/apps.py` (name `datagrowth.django.resources`, label
-  `datagrowth_resources`) calls the function in `ready()`. Bundle projects add it to `INSTALLED_APPS`. Later the
-  library uses it the same way.
-- **Library for now:** `DatagrowthConfig.ready()` gets a `load_storages()` step that calls the same function, so
-  library projects don't need a second app yet.
+- **`DatagrowthConfig.ready()`** gets a `load_storages()` step that calls the function. `DatagrowthConfig` gets
+  bundled as it is, so library and bundle projects both add `datagrowth.django.apps.DatagrowthConfig` to
+  `INSTALLED_APPS`. In the bundle, `load_processors()` registers the bundled processors, and `load_resources()`
+  registers nothing, because no Django model subclasses the pydantic `Resource`.
 - The module doesn't register anything on import.
 
 ---
@@ -264,6 +263,7 @@ work unchanged in both trees.
 
 ```yaml
 includes:
+  - "django/apps.py"
   - "django/registry/fields.py"
   - "django/resources/*"
 ```
@@ -272,7 +272,7 @@ includes:
   `ConfigurationField`. Either import `TagField` from `datagrowth.django.registry.fields` in `models.py`, or also
   bundle `django/fields.py` and `django/configuration/field.py`. The first option is smaller.
 - `django/resources/*` also brings `extractors.py` (the Django test-client extractor), `http.py`
-  (`DjangoHttpResource`), `apps.py` and `testing.py`.
+  (`DjangoHttpResource`) and `testing.py`.
 - Migrations record `datagrowth.django.registry.fields.TagField`. That path is the same in the library and the
   bundle, so projects can switch between them without editing migrations.
 - Glue `__init__.py` files are maintained by hand in `v1/` (includes skip `__init__.py`): `django/`,
@@ -381,7 +381,7 @@ Storage contract tests. They don't need Tika and aren't snapshot tests.
 2. **`storage.py` (§4):** `DjangoStorage` with its own copies of the validators, `get_storage_models`,
    `register_storage_models`, the delete receiver, and the docstrings about autoescaping. Add `template_engine` to
    `datagrowth.yml`.
-3. **Registration (§5):** `apps.py` with `DatagrowthResourcesConfig`, and `DatagrowthConfig.load_storages`.
+3. **Registration (§5):** `DatagrowthConfig.load_storages`.
 4. **Testing support (§7):** `testing.py` (`StorageFixturesMixin`), and the prompt template engine in the test
    project's `TEMPLATES`.
 5. **Tests (§8):** `test_pdf.py` live against local Tika, then `invoke test.django --snapshots` to record
@@ -398,10 +398,10 @@ Storage contract tests. They don't need Tika and aren't snapshot tests.
 1. `datagrowth/version.py` → `0.23.2`, `bundle_version` → `1.2.0`, rebuild.
 2. Root `CHANGELOG.md`: `DjangoStorage` and `ResourceStorageModel`, and the `datagrowth[django]` extra.
 3. `v1/CHANGELOG.md` gets a `1.2.0 (datagrowth 0.23.2)` entry: `datagrowth.django.resources`, the Django requirement
-   for that package, and the `INSTALLED_APPS` entry.
+   for that package, and `datagrowth.django.apps.DatagrowthConfig` in `INSTALLED_APPS`.
 4. `v1/AGENTS.md`: how to use `DjangoStorage`.
    - Define a storage model with `DGRESOURCES`, set `STORAGE`, and run migrations.
-   - Add `DatagrowthResourcesConfig` to `INSTALLED_APPS`.
+   - Add `datagrowth.django.apps.DatagrowthConfig` to `INSTALLED_APPS`.
    - Configure a prompt template engine without autoescaping.
    - Purging rows is up to the project, and deleting rows removes their files.
    - Use `StorageFixturesMixin` in tests.
