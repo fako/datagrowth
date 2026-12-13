@@ -5,7 +5,7 @@
 -r dependencies.txt
 
 # Django requirements
-Django==5.2.17
+Django==5.2.20
 djangorestframework==3.18.2
 pytest-django==4.7.0
 
